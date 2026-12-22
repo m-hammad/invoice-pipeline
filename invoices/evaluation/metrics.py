@@ -5,9 +5,38 @@ from __future__ import annotations
 import statistics
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
+from pathlib import Path
 from typing import Any
 
-from invoices.schema import ROUTED_FIELDS
+from invoices.schema import ROUTED_FIELDS, DocumentRecord
+
+PENDING = "transient"  # the error kind of a document a temporary error stopped
+
+
+def is_pending(row: dict[str, Any]) -> bool:
+    """Not processed yet: a temporary error (a usage limit, an overload) stopped it, and running
+    the same evaluation again retries it. It counts toward nothing but `pending`."""
+    return row["error_kind"] == PENDING
+
+
+def count_waiting(
+    run: dict[str, Any], records: list[DocumentRecord], rows: list[dict[str, Any]]
+) -> int:
+    """How many documents the run was asked for (`run` is its run.json: a split, up to a limit)
+    but hasn't processed: a temporary error stopped them, or the run ended before it reached
+    them (a cost limit, an interruption)."""
+    asked = [r.doc_id for r in records if run["split"] in ("all", r.split)]
+    processed = {row["doc_id"] for row in rows if not is_pending(row)}
+    return len(set(asked[: run.get("limit") or None]) - processed)
+
+
+def require_finished(run_dir: Path, waiting: int) -> None:
+    """Refuse to draw conclusions from a run that still has documents waiting."""
+    if waiting:
+        raise ValueError(
+            f"{run_dir} is unfinished: {waiting} documents are still waiting. Finish the run "
+            "first (its report.md says how)."
+        )
 
 
 def _ratio(a: float, b: float) -> float | None:
@@ -22,7 +51,10 @@ def percentile(values: list[float], q: float) -> float | None:
     return ordered[index]
 
 
-def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize(all_rows: list[dict[str, Any]], pending: int = 0) -> dict[str, Any]:
+    """Every number covers the processed documents only; `pending` says how many others the run
+    still has to process (count_waiting)."""
+    rows = [row for row in all_rows if not is_pending(row)]
     fields: dict[str, dict[str, Any]] = {}
     for name in ROUTED_FIELDS:
         marks = [row["comparison"]["fields"].get(name) for row in rows]
@@ -53,6 +85,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     cost = sum(row["cost_usd"] for row in rows)
     return {
         "documents": len(rows),
+        "pending": pending,
         "field_accuracy": _ratio(total_correct, total_scored),
         "fields_scored": total_scored,
         "fields_wrong": total_scored - total_correct,
@@ -104,6 +137,7 @@ BREAKDOWNS: dict[str, Callable[[dict[str, Any]], Iterable[str]]] = {
 
 
 def breakdowns(rows: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, Any]]]:
+    rows = [row for row in rows if not is_pending(row)]
     result: dict[str, dict[str, dict[str, Any]]] = {}
     for name, key in BREAKDOWNS.items():
         result[name] = {}

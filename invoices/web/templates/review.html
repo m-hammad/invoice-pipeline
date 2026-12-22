@@ -25,14 +25,14 @@
     {% for name in fields %}
       {% set c = confidence.get(name) %}
       <label for="{{ name }}">{{ name.replace('_', ' ') }}
-        {% if c is not none %}<span class="conf{% if threshold is not none and c < threshold %} low{% endif %}">confidence {{ '%.2f' % c }}</span>{% endif %}</label>
+        {% if c is not none %}<span class="conf{% if threshold is not none and c < threshold %} low{% endif %}">confidence {{ '%.2f' % c }}</span>{% elif name in confidence %}<span class="conf low">too few dev examples</span>{% endif %}</label>
       <input id="{{ name }}" name="{{ name }}" value="{{ form[name] }}"
              class="{% if c is not none and threshold is not none and c < threshold %}low{% endif %}"
              {% if readonly %}readonly{% endif %}>
     {% endfor %}
     <label>line items
       {% set c = confidence.get('line_items') %}
-      {% if c is not none %}<span class="conf{% if threshold is not none and c < threshold %} low{% endif %}">confidence {{ '%.2f' % c }}</span>{% endif %}</label>
+      {% if c is not none %}<span class="conf{% if threshold is not none and c < threshold %} low{% endif %}">confidence {{ '%.2f' % c }}</span>{% elif 'line_items' in confidence %}<span class="conf low">too few dev examples</span>{% endif %}</label>
     <table class="lines">
       <tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr>
       {% for line in form.lines %}{% set i = loop.index0 %}

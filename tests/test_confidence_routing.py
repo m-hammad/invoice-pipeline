@@ -29,13 +29,36 @@ def test_values_are_found_in_text():
     assert in_text("discount", Decimal("0"), text, 90) == "na"
 
 
-def test_tables_smooth_toward_group_accuracy():
-    obs = [("total", "text_layer|yes|pass", True)] * 50 + [("total", "ocr|no|pass", False)] * 2
+def test_missing_evidence_is_never_confidence():
+    obs = [("total", "text_layer|yes|pass", True)] * 50 + [("total", "ocr|no|pass", False)] * 6
+    obs += [("total", "ocr|yes|fail", True)]
     tables = ConfidenceTables.fit(obs)
     assert tables.confidence("total", "text_layer|yes|pass") > 0.95
     low = tables.confidence("total", "ocr|no|pass")
-    assert 0.2 < low < 0.6  # two wrong examples, pulled toward the group's accuracy
-    assert tables.confidence("total", "unseen") == tables.prior["amount"]
+    assert low is not None and low < 0.4  # six wrong examples, pulled toward the group's accuracy
+    assert tables.confidence("total", "ocr|yes|fail") is None  # one example: too few to judge
+    assert tables.confidence("total", "none|na|pass") is None  # never seen on dev
+
+
+def test_missing_evidence_goes_to_review():
+    obs = [(n, "text_layer|yes|pass", True) for n in ROUTED_FIELDS for _ in range(20)]
+    cal = Calibration({"extractor": "claude"}, ConfidenceTables.fit(obs), 0.0, 0.01)
+    info, validation = {"extractor": "claude"}, validate(_valid_invoice())
+    unseen = DocumentSignals("ocr", {n: FieldSignals("yes", "pass") for n in ROUTED_FIELDS})
+    d = decide(validation=validation, signals=unseen, calibration=cal, extractor_info=info)
+    assert d.status == "needs_review"  # even at threshold 0
+    assert d.reasons[0].startswith("too few dev examples") and d.min_confidence is None
+    no_text = DocumentSignals("none", {n: FieldSignals("na", "pass") for n in ROUTED_FIELDS})
+    d = decide(validation=validation, signals=no_text, calibration=cal, extractor_info=info)
+    assert d.status == "needs_review" and any(r.startswith("no text") for r in d.reasons)
+    assert DocText(" \n", "ocr").source == "none"  # OCR that found nothing is no text either
+
+
+def test_ids_are_matched_as_whole_words():
+    text = DocText("Invoice No:INV-2025-0042\nTel: 021-0000 123\nNTN 1234567 - 8", "ocr")
+    assert in_text("invoice_number", "INV-2025-0042", text, 90) == "yes"
+    assert in_text("supplier_ntn", "1234567-8", text, 90) == "yes"  # split by OCR, one line
+    assert in_text("invoice_number", "0000123", text, 90) == "no"  # inside a phone number
 
 
 def _signals(in_text_value: str) -> DocumentSignals:

@@ -3,9 +3,12 @@
 An invoice is auto-approved only when
   1. the extraction succeeded,
   2. every validation check passed (or didn't apply),
-  3. the calibration file was made for the extractor in use, and
-  4. every field's confidence is at least the threshold chosen on `dev`.
-Anything else goes to review, with the reasons listed for the reviewer.
+  3. the calibration file was made for the extractor in use,
+  4. the document has text (a text layer or OCR) to check the values against,
+  5. every field's signal pattern has enough examples on `dev` to judge it, and
+  6. every field's confidence is at least the threshold chosen on `dev`.
+Anything else goes to review, with the reasons listed for the reviewer. Missing evidence (no
+text, a pattern dev hasn't seen enough) sends an invoice to review; it is never confidence.
 """
 
 from __future__ import annotations
@@ -68,22 +71,30 @@ class Calibration:
 class Decision:
     status: str
     reasons: list[str]
-    field_confidence: dict[str, float]
+    field_confidence: dict[str, float | None]
 
     @property
     def min_confidence(self) -> float | None:
-        return min(self.field_confidence.values()) if self.field_confidence else None
+        values = list(self.field_confidence.values())
+        return None if not values or None in values else min(v for v in values if v is not None)
 
 
-def hard_reasons(validation: Validation | None, extraction_error: str | None) -> list[str]:
+def hard_reasons(
+    validation: Validation | None,
+    extraction_error: str | None,
+    signals: DocumentSignals | None = None,
+) -> list[str]:
     """Reasons that send an invoice to review whatever the confidence."""
     if extraction_error:
         return [f"extraction failed: {extraction_error}"]
     assert validation is not None
-    return [
+    reasons = [
         f"check failed: {c.name}" + (f" ({c.message})" if c.message else "")
         for c in validation.failed
     ]
+    if signals is not None and signals.source == "none":
+        reasons.append("no text to check the values against (no text layer and no OCR text)")
+    return reasons
 
 
 def decide(
@@ -94,19 +105,24 @@ def decide(
     extractor_info: dict[str, Any],
     extraction_error: str | None = None,
 ) -> Decision:
-    reasons = hard_reasons(validation, extraction_error)
-    confidences: dict[str, float] = {}
+    reasons = hard_reasons(validation, extraction_error, signals)
+    confidences: dict[str, float | None] = {}
     if calibration is None:
         reasons.append("no calibration file: every invoice is reviewed")
     elif not calibration.fits(extractor_info):
         reasons.append("the calibration was made for another extractor setting")
     elif signals is not None:
         confidences = calibration.tables.field_confidences(signals)
+        unknown = sorted(n for n, c in confidences.items() if c is None)
+        if unknown:
+            reasons.append(f"too few dev examples to judge: {', '.join(unknown)}")
         if calibration.threshold is None:
             reasons.append("no threshold met the error target on dev")
         else:
-            low = sorted(n for n, c in confidences.items() if c < calibration.threshold)
+            threshold = calibration.threshold
+            low = sorted(n for n, c in confidences.items() if c is not None and c < threshold)
             if low:
                 reasons.append(f"low confidence: {', '.join(low)}")
     status = NEEDS_REVIEW if reasons else AUTO_APPROVED
-    return Decision(status, reasons, {k: round(v, 4) for k, v in confidences.items()})
+    rounded = {k: None if v is None else round(v, 4) for k, v in confidences.items()}
+    return Decision(status, reasons, rounded)

@@ -11,6 +11,7 @@
   },
   "metrics": {
     "documents": 180,
+    "pending": 0,
     "field_accuracy": 0.0,
     "fields_scored": 2092,
     "fields_wrong": 2092,

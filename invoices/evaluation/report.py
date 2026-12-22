@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from invoices.evaluation.compare import describe_difference
-from invoices.evaluation.metrics import breakdowns, summarize
+from invoices.evaluation.metrics import breakdowns, count_waiting, is_pending, summarize
 from invoices.evaluation.runner import latest_rows, read_rows
 from invoices.normalize import normalize_invoice
 from invoices.schema import DocumentRecord, ExtractedInvoice, Invoice
@@ -48,6 +48,18 @@ def render_report(info: dict[str, Any], metrics: dict[str, Any], groups: dict[st
         + (f" (limit {info['limit']})" if info.get("limit") else ""),
         f"- Started: {info.get('started_at')}",
         "",
+        *(
+            [
+                f"> **INCOMPLETE RUN:** {metrics['pending']} more documents are waiting: a "
+                "temporary error stopped them (for example a usage limit), or the run ended "
+                "before it reached them (for example at its cost limit). Every number below "
+                f"covers the {metrics['documents']} processed documents only. Run the same "
+                "command again to finish the run, with a higher `--max-cost` if that stopped it.",
+                "",
+            ]
+            if metrics.get("pending")
+            else []
+        ),
         *(
             [
                 f"> **MOCK RESPONSES:** {metrics['mock_responses']} of these results replay "
@@ -231,12 +243,13 @@ def write_report(out_dir: Path, records: list[DocumentRecord]) -> dict[str, Any]
     info, rows = load_run(out_dir)
     wanted = {r.doc_id for r in records}
     rows = [row for row in rows if row["doc_id"] in wanted]
-    metrics = summarize(rows)
+    metrics = summarize(rows, count_waiting(info, records, rows))
     groups = breakdowns(rows)
     payload = {"run": info, "metrics": metrics, "breakdowns": groups}
     (out_dir / "metrics.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     (out_dir / "report.md").write_text(render_report(info, metrics, groups), encoding="utf-8")
     (out_dir / "errors.md").write_text(
-        render_errors(rows, {r.doc_id: r for r in records}), encoding="utf-8"
+        render_errors([row for row in rows if not is_pending(row)], {r.doc_id: r for r in records}),
+        encoding="utf-8",
     )
     return metrics

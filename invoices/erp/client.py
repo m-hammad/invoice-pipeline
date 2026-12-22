@@ -15,7 +15,8 @@ class ErpError(Exception):
 
 
 class ErpConflictError(ErpError):
-    """The ERP already has a bill with this supplier and invoice number."""
+    """The bill clashes with what the ERP has (409); the message is the ERP's reason: a duplicate,
+    this document's bill with other values, or a supplier name with another NTN."""
 
 
 class ErpUnavailableError(ErpError):
@@ -60,6 +61,15 @@ def bill_payload(invoice: Invoice, document_id: int, approved_by: str) -> dict[s
     }
 
 
+def _detail(response: httpx.Response) -> str | None:
+    """The ERP's reason for a refusal (ids and field names only, never invoice values)."""
+    try:
+        detail = response.json().get("detail")
+    except ValueError:
+        return None
+    return detail if isinstance(detail, str) else None
+
+
 def post_bill(
     settings: Settings, payload: dict[str, Any], transport: httpx.BaseTransport | None = None
 ) -> int:
@@ -73,7 +83,7 @@ def post_bill(
     except httpx.HTTPError as exc:
         raise ErpUnavailableError(type(exc).__name__) from exc
     if response.status_code == 409:
-        raise ErpConflictError("the ERP already has this supplier and invoice number")
+        raise ErpConflictError(_detail(response) or "it clashes with what the ERP has")
     if response.status_code >= 500:
         raise ErpUnavailableError(f"HTTP {response.status_code}")
     if response.status_code >= 400:

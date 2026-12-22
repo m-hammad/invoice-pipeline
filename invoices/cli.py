@@ -33,19 +33,46 @@ def main(verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False) -> N
 
 @app.command("init-env")
 def init_env(force: bool = False) -> None:
-    """Create .env from .env.example with fresh random secrets (they are never printed)."""
+    """Copy .env.example to .env, to change settings. Optional: every setting has a default, and
+    Docker Compose makes the secrets itself (init-secrets)."""
     target, example = PROJECT_ROOT / ".env", PROJECT_ROOT / ".env.example"
     if target.exists() and not force:
         typer.echo(".env already exists (use --force to overwrite it).")
         raise typer.Exit(1)
-    lines = []
-    for line in example.read_text(encoding="utf-8").splitlines():
-        if line.startswith(("POSTGRES_PASSWORD=", "ERP_API_TOKEN=")):
-            key = line.split("=", 1)[0]
-            line = f"{key}={secrets.token_urlsafe(24)}"
-        lines.append(line)
-    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    typer.echo("Wrote .env with new random secrets.")
+    target.write_text(example.read_text(encoding="utf-8"), encoding="utf-8")
+    typer.echo("Wrote .env.")
+
+
+@app.command("init-secrets")
+def init_secrets(
+    folder: Annotated[Path, typer.Option(help="Where to keep them: a Docker volume.")] = Path(
+        "/run/secrets"
+    ),
+) -> None:
+    """Create each missing secret (database password, ERP token) as a file. Docker Compose runs
+    this before anything else, so `docker compose up` needs no setup. A value an older .env still
+    sets is kept, so a database made with it still accepts it; otherwise the value is random.
+    Existing files are kept; values are never printed."""
+    from invoices.config import SECRET_NAMES, Settings
+
+    given = Settings().model_dump(include=set(SECRET_NAMES))
+    folder.mkdir(parents=True, exist_ok=True)
+    made = []
+    for name in SECRET_NAMES:
+        path = folder / name
+        if path.is_file() and path.read_text(encoding="utf-8").strip():
+            continue
+        value = given.get(name)
+        if value and value != Settings.model_fields[name].default:
+            made.append(f"{name} (from .env)")
+        else:
+            value = secrets.token_urlsafe(24)
+            made.append(name)
+        path.write_text(value, encoding="utf-8")
+        path.chmod(0o600)
+    typer.echo(
+        f"Secrets ready ({'made ' + ', '.join(made) if made else 'kept the existing ones'})."
+    )
 
 
 # --- Phase 1: data and evaluation -----------------------------------------------------------------
@@ -168,7 +195,7 @@ def evaluate(
         workers=workers,
         resume=resume,
         max_cost_usd=max_cost,
-        progress=_echo_progress("extracted"),
+        progress=_echo_progress("tried"),
     )
     metrics = write_report(out_dir, records)
     typer.echo(
@@ -176,8 +203,16 @@ def evaluate(
         f"Field accuracy {_pct(metrics['field_accuracy'])}, fully correct "
         f"{_pct(metrics['fully_correct_share'])}. Report: {out_dir / 'report.md'}"
     )
-    if summary["stopped_for_cost"]:
-        typer.echo("Stopped early at the cost limit; run the same command again to continue.")
+    if summary["stopped_for_cost"]:  # the limit covers the whole run, earlier spending included
+        typer.echo(
+            f"Stopped at the cost limit with {metrics['pending']} documents waiting; run the same "
+            "command again with a higher --max-cost to finish."
+        )
+    elif metrics["pending"]:
+        typer.echo(
+            f"{metrics['pending']} documents are waiting after a temporary error; run the same "
+            "command again to finish."
+        )
 
 
 def _machine() -> dict:

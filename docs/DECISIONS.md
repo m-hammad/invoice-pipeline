@@ -82,7 +82,8 @@ Newest phases last. Each entry: the decision, why, and the alternatives rejected
 ### Confidence is a calibrated lookup table, not the model's opinion
 - Signals: text source × "value found in the document text" × "checks on this field pass".
   Each pattern's share of right fields on dev, smoothed toward the group's accuracy, is the
-  confidence. Anyone can read the table in `reports/phase3/calibration.md`.
+  confidence. Anyone can read the table in `reports/phase3/calibration.md`. (Changed on
+  2026-12-20: a pattern seen fewer than 5 times gets no confidence; see the last section.)
 - **Rejected:** the model's self-reported confidence (not calibrated, and the document could
   talk it up); a logistic regression (harder to explain, little data per field).
 
@@ -99,7 +100,8 @@ Newest phases last. Each entry: the decision, why, and the alternatives rejected
 
 ### The ERP behind its own API, enforcing duplicates
 - The pipeline posts bills over HTTP with a bearer token, as it would to a real ERP; the ERP
-  refuses a second bill with the same supplier and invoice number (409).
+  refuses a second bill with the same supplier and invoice number (409). (Changed on
+  2026-12-20: posting the same document again returns its bill; see the last section.)
 - **Rejected:** writing ERP tables from the pipeline (no boundary; duplicates only caught in
   one place).
 
@@ -152,3 +154,113 @@ Newest phases last. Each entry: the decision, why, and the alternatives rejected
 ### Not done (optional in the plan)
 - Message Batches API (50% cheaper, hours of latency), the SROIE real-world check and
   two-pass agreement were left out; they were optional in the plan.
+
+## 2026-12-20 · Fixes after a code review
+
+Each finding was checked against the code first. Tests cover every change.
+
+### Posting a bill is safe to retry
+- **Problem:** if the ERP saved a bill but its reply was lost, the retried post got a 409, the
+  invoice went to review, and approving it there got the same 409, so it could never finish.
+- **Decision:** the ERP keys bills on the pipeline's document id. The same document with the
+  same values returns the bill already made (200); with different values it is refused (409,
+  naming both ids) for a person to check. Another document with the same supplier and invoice
+  number is still a duplicate (409).
+- **Added on 2026-12-22:** the retry check compares which supplier the ERP matches the invoice
+  to, not the supplier's name and NTN as text. Those can differ from what the ERP has on file
+  for the same supplier (no NTN on the invoice, another spelling), so a genuine retry was still
+  refused as "different values". The review page now also shows the ERP's own reason for a
+  409; before, it called every one a duplicate.
+- **Also on 2026-12-22, after trying it on PostgreSQL:** posts at the same moment could still
+  fail. With a new supplier the later ones got a server error, and now and then a retry was
+  refused as a duplicate of its own bill. When another request saves the supplier or the bill
+  first, the ERP now looks again and returns that bill. Uploading the same file twice at the
+  same moment had the same flaw, and now returns the document already stored.
+- **Rejected:** a separate idempotency-key header (the document id already is one); treating
+  every 409 as success in the client (it would hide real duplicates); leaving the supplier out
+  of the check (a bill sent again for another supplier would silently stay with the first).
+
+### Error messages stay out of the logs
+- **Problem (found on 2026-12-22):** a database error quotes the row it refused. When the ERP
+  hit one, the web server logged the supplier's name, address and NTN with the traceback, and
+  PostgreSQL's own log quoted the row too. RQ would have logged the message of an unexpected
+  error in the ERP job the same way.
+- **Decision:** the server's log lines go through the app's own handler, which writes
+  tracebacks with the error types and lines of code but without the messages. SQLAlchemy
+  hides statement values (`hide_parameters`). The ERP job catches unexpected errors, logs
+  only their type and sends the invoice to a person. PostgreSQL runs with
+  `log_error_verbosity=terse`, which leaves out the line that quotes the row (checked by hand
+  in Docker; the tests use SQLite).
+- **Rejected:** masking the values by pattern (names and addresses have no fixed shape);
+  logging no tracebacks (they are how a bug gets found).
+
+### Suppliers: the NTN decides
+- **Problem:** when the NTNs differed, the ERP fell back to the supplier's name, so a bill
+  could be filed under another company's tax number.
+- **Decision:** match by NTN first, and by name only if the NTNs don't conflict. A name that
+  belongs to a supplier with another NTN is refused (409) for a person to check.
+- **Limitation:** one supplier per name, so two companies with the same name can't both be
+  stored; a real ERP would need a person to resolve it.
+
+### Missing evidence is never confidence
+- **Problem:** a signal pattern never seen on dev got the field group's accuracy (about
+  0.99), so a document with no text layer and no OCR text could be auto-approved with no
+  value checked against the document.
+- **Decision:** a pattern seen fewer than 5 times on dev gives no confidence, and the field
+  goes to review ("too few dev examples to judge"). A document with no text to check against
+  is a hard reason for review. Tax IDs and invoice numbers count as found only as whole words
+  (or split across neighbouring words on one line), not inside a longer number.
+- **Why not rely on the threshold:** with almost no wrong fields on dev, the chosen threshold
+  can fall to its lowest value, so it can't be what stops missing evidence.
+
+### Unprocessed documents are counted apart
+- **Problem:** documents stopped by a temporary error (here, the plan's usage limit) counted
+  as wrong, with no cost and no time, so a stopped run looked worse, cheaper and faster than
+  it was, and the README would have shown it.
+- **Decision:** they are "waiting": every metric covers processed documents only, the report
+  says the run is incomplete, the README leaves the run out until it finishes, and
+  calibration refuses it. Running the same command again processes them.
+- **Added on 2026-12-22:** documents a run never reached, for example because its cost limit
+  stopped it, are waiting too. Such a run used to get a normal README row, as if it had
+  finished, and calibration accepted it. How many documents a run should have comes from the
+  split and limit in its `run.json`.
+- Also on 2026-12-22: the last line of `invoices evaluate` no longer counts waiting documents
+  as done, and it says how to finish the run. After a cost stop that takes a higher
+  `--max-cost`, because the limit covers the whole run, earlier spending included.
+- A run folder is continued only with the same extractor settings, data set (fingerprint)
+  and split, so a regenerated data set can't be mixed into an old run.
+
+### Phase 5 ends with a recommendation
+- `invoices compare-report` ends with which kind of client each option suits, worded by fixed
+  rules from the two runs' numbers (the local model counts as close when its field accuracy
+  is within 2 points of Claude's for a document kind), so the text can't drift from the data.
+  Since 2026-12-22 it refuses an unfinished run, like calibration does.
+
+### `docker compose up` needs no setup
+- **Problem:** Compose required `.env` for the database password, so a fresh clone failed.
+- **Decision:** a one-shot `init-secrets` service makes a random database password and ERP
+  token on first start, as files (mode 0600, never printed) in a `secrets` volume that only
+  the containers mount. PostgreSQL reads `POSTGRES_PASSWORD_FILE`; the app adds the password
+  to `DATABASE_URL` itself. `.env` is optional and only changes settings. A password an older
+  `.env` still sets is kept, so a database made with it keeps working.
+- **Rejected:** a fixed default password (known to anyone who reads the repo); `trust`
+  authentication (any process that reaches the port could connect); a setup command before
+  the first `docker compose up`.
+
+### Low effort is the default
+- Low and medium both scored 100% on the first 50 dev invoices, and low was cheaper and faster
+  (`reports/phase2/claude-code-effort-comparison.md`), so `CLAUDE_EFFORT` now defaults to
+  `low`. Measured through Claude Code on a plan; to be confirmed
+  with the API extractor.
+
+### Answered, not changed
+- **"A refusal mid-answer leaves half a text block":** not on this path. The extractor doesn't
+  stream, and without streaming the API drops the declined model's partial output: the
+  fallback block comes first, then the fallback model's whole answer (Claude docs, "Refusals
+  and fallback", non-streaming responses). A test replays that shape.
+- **Dev and test share suppliers:** true; the split is by invoice. A split that holds whole
+  suppliers out would measure unseen suppliers, but it would invalidate the runs so far. Listed
+  as a limitation.
+- **The data is too easy, and nothing audits auto-approved invoices:** both true; listed as
+  limitations. Harder photo effects and a random audit sample of auto-approved invoices are
+  possible next steps, not built.

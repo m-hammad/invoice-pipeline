@@ -1,4 +1,6 @@
-# The whole pipeline: `docker compose up --build` (create .env first: uv run invoices init-env).
+# The whole pipeline: `docker compose up --build`. No setup needed: the database password and
+# the ERP token are made on first start (init-secrets, kept in the `secrets` volume), and
+# .env is optional (it only changes settings).
 #   web       http://localhost:8002   upload, status list, review screen
 #   erp       http://localhost:8003   the simulated ERP API (/docs)
 #   worker    runs the processing jobs (RQ), retries temporary errors
@@ -12,27 +14,44 @@ x-app: &app
     context: .
     dockerfile: docker/app.Dockerfile
   image: invoice-pipeline-app:latest
-  env_file: .env
+  env_file:
+    - path: .env
+      required: false  # every setting has a default; .env only changes them
   environment: &app-env
-    DATABASE_URL: postgresql+psycopg://invoices:${POSTGRES_PASSWORD:?Create .env first by running uv run invoices init-env}@postgres:5432/invoices
+    DATABASE_URL: postgresql+psycopg://invoices@postgres:5432/invoices  # password: SECRETS_DIR
+    SECRETS_DIR: /run/secrets
     REDIS_URL: redis://redis:6379/0
     ERP_URL: http://erp:8000
     OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
     UPLOAD_DIR: /app/data/uploads
   volumes:
     - uploads:/app/data/uploads
+    - secrets:/run/secrets:ro
     - ./reports:/app/reports:ro  # calibration.json comes from Phase 3
     - ./tests/fixtures/recordings:/app/tests/fixtures/recordings:ro  # EXTRACTOR=replay demo
 
 services:
+  # Makes any missing secret (random, never printed) before anything else starts.
+  init-secrets:
+    <<: *app
+    command: ["invoices", "init-secrets", "--folder", "/run/secrets"]
+    restart: "no"
+    volumes:
+      - secrets:/run/secrets
+
   postgres:
     image: postgres:16-alpine
+    command: ["postgres", "-c", "log_error_verbosity=terse"]  # or its log quotes refused rows
     environment:
       POSTGRES_DB: invoices
       POSTGRES_USER: invoices
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first by running uv run invoices init-env}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - secrets:/run/secrets:ro
+    depends_on:
+      init-secrets:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:5435:5432"
     healthcheck:
@@ -106,9 +125,11 @@ services:
     volumes:
       - .:/app
       - uploads:/app/data/uploads
+      - secrets:/run/secrets:ro
     command: ["invoices", "--help"]
 
 volumes:
   pgdata:
   uploads:
+  secrets:
   ollama:

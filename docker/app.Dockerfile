@@ -18,10 +18,10 @@ RUN apt-get update \
 COPY --from=ghcr.io/astral-sh/uv:0.13.8 /uv /uvx /bin/
 
 WORKDIR /app
-# Dependencies first (cached unless the lock file changes), then the code.
-COPY pyproject.toml uv.lock README.md ./
+# Dependencies first (cached unless one of these two files changes), then the code.
+COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
-COPY alembic.ini ./
+COPY README.md alembic.ini ./
 COPY migrations ./migrations
 COPY config ./config
 COPY prompts ./prompts
@@ -29,8 +29,8 @@ COPY invoices ./invoices
 RUN uv sync --frozen --no-dev
 
 RUN useradd --uid 10001 --create-home app \
-    && mkdir -p /app/data/uploads /app/reports \
-    && chown -R app /app/data
+    && mkdir -p /app/data/uploads /app/reports /run/secrets \
+    && chown -R app /app/data /run/secrets
 USER app
 
 CMD ["invoices", "--help"]

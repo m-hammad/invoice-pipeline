@@ -56,7 +56,9 @@ class Settings(BaseSettings):
 
     # Claude (Phase 2). The model, effort and prompt version are recorded with every result.
     claude_model: str = "claude-opus-5-5"
-    claude_effort: Effort = "medium"
+    # low: as accurate as medium on the first 50 dev invoices, and cheaper and faster
+    # (reports/phase2/claude-code-effort-comparison.md).
+    claude_effort: Effort = "low"
     claude_prompt_version: str = "v1"
     # Thinking counts towards max_tokens, so leave room beyond the JSON itself.
     claude_max_tokens: int = 16000
@@ -102,8 +104,13 @@ class Settings(BaseSettings):
     # Temporary errors (rate limits, overloads, timeouts) are retried after these delays.
     job_retry_intervals_s: list[int] = Field(default_factory=lambda: [30, 120, 600])
     erp_url: str = "http://localhost:8003"
-    # Shared secret between the pipeline and the internal ERP API (init-env generates it).
+    # Shared secret between the pipeline and the internal ERP API. In Docker Compose it comes
+    # from the secrets volume (read_secrets below).
     erp_api_token: str = "change-me"
+    # PostgreSQL's password, filled into DATABASE_URL when that has none (Docker Compose).
+    postgres_password: str | None = None
+    # Docker Compose: the volume where `invoices init-secrets` keeps the generated secrets.
+    secrets_dir: Path | None = None
     log_level: str = "INFO"
 
     @model_validator(mode="after")
@@ -121,6 +128,30 @@ class Settings(BaseSettings):
         return int(self.max_upload_mb * 1024 * 1024)
 
 
+SECRET_NAMES = ("postgres_password", "erp_api_token")
+
+
+def read_secrets(settings: Settings) -> Settings:
+    """Fill in the secrets kept as files in SECRETS_DIR (Docker Compose makes them on first
+    start). There the files are the only source, so the database and every service agree even
+    if an old .env still sets these values. Values are never logged."""
+    from sqlalchemy.engine import make_url
+
+    updates: dict[str, str] = {}
+    if settings.secrets_dir is not None:
+        for name in SECRET_NAMES:
+            path = settings.secrets_dir / name
+            if path.is_file():
+                updates[name] = path.read_text(encoding="utf-8").strip()
+    password = updates.get("postgres_password") or settings.postgres_password
+    if password:
+        url = make_url(settings.database_url)
+        if url.get_backend_name() == "postgresql" and url.password is None:
+            url = url.set(password=password)
+            updates["database_url"] = url.render_as_string(hide_password=False)
+    return settings.model_copy(update=updates) if updates else settings
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return read_secrets(Settings())

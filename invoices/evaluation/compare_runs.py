@@ -36,7 +36,7 @@ def compare_runs(run_dirs: list[Path], title: str, notes: list[str] | None = Non
         rows.append(
             [
                 _label(p),
-                str(m["documents"]),
+                str(m["documents"]) + (f" (+{m['pending']} waiting)" if m.get("pending") else ""),
                 pct(m["field_accuracy"]),
                 pct(m["fully_correct_share"]),
                 pct(m["line_items"]["f1"]),

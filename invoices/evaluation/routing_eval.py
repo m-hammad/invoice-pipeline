@@ -21,6 +21,7 @@ from typing import Any
 from invoices.confidence import ConfidenceTables, DocText, DocumentSignals, document_signals
 from invoices.config import Settings
 from invoices.documents import SourceDocument
+from invoices.evaluation.metrics import count_waiting, require_finished
 from invoices.evaluation.report import pct, table
 from invoices.evaluation.runner import latest_rows, read_rows
 from invoices.normalize import normalize_invoice
@@ -67,6 +68,7 @@ def prepare(
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     by_id = {r.doc_id: r for r in records}
     rows = [row for row in latest_rows(read_rows(run_dir)) if row["doc_id"] in by_id]
+    require_finished(run_dir, count_waiting(info, records, rows))
     known: set[tuple[str, str]] = set()
     prepared = []
     for row in rows:  # sorted by doc_id: the order invoices "arrived" in
@@ -83,7 +85,8 @@ def prepare(
         signals = document_signals(
             invoice, validation, text_for(record), settings.text_match_min_score
         )
-        prepared.append(Prepared(row, record, validation, signals, hard_reasons(validation, None)))
+        hard = hard_reasons(validation, None, signals)
+        prepared.append(Prepared(row, record, validation, signals, hard))
     return info, prepared
 
 
@@ -127,10 +130,16 @@ def routing_stats(items: list[Prepared], approved: list[Prepared]) -> dict[str, 
 
 
 def min_confidences(items: list[Prepared], tables: ConfidenceTables) -> list[float | None]:
-    return [
-        None if p.hard or p.signals is None else min(tables.field_confidences(p.signals).values())
-        for p in items
-    ]
+    """Each invoice's lowest field confidence; None when no threshold can auto-approve it (a
+    hard reason, or a field whose pattern has too few dev examples)."""
+    out: list[float | None] = []
+    for p in items:
+        if p.hard or p.signals is None:
+            out.append(None)
+            continue
+        values = list(tables.field_confidences(p.signals).values())
+        out.append(None if None in values else min(v for v in values if v is not None))
+    return out
 
 
 def sweep(items: list[Prepared], tables: ConfidenceTables) -> list[dict[str, Any]]:
@@ -208,6 +217,8 @@ def review_reasons(decisions: list[Decision]) -> Counter[str]:
                 if reason.startswith("check failed")
                 else "low confidence"
                 if reason.startswith("low confidence")
+                else "too few dev examples to judge a field"
+                if reason.startswith("too few dev examples")
                 else reason
             ] += 1
     return counts
@@ -343,7 +354,7 @@ def calibration_report(
                     key,
                     str(cell["n"]),
                     pct(cell["correct"] / cell["n"]),
-                    f"{cell['confidence']:.3f}",
+                    "too few" if cell["confidence"] is None else f"{cell['confidence']:.3f}",
                 ]
             )
     lines += [table(["Group", "Cell", "n", "Right", "Confidence"], rows), ""]

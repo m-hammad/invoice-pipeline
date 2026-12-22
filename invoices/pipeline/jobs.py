@@ -79,7 +79,7 @@ def pipeline_text(settings: Settings) -> TextFor:
                 doc, lang=settings.ocr_lang, dpi=settings.ocr_dpi, command=settings.tesseract_cmd
             )
         except OcrUnavailableError:
-            return DocText("", "none")  # no OCR here: confidence falls back to the priors
+            return DocText("", "none")  # no OCR here, so the invoice goes to review
         return DocText(text.text, text.source)
 
     return text_for
@@ -269,9 +269,13 @@ def post_to_erp(document_id: int) -> str:
     except ErpUnavailableError:
         if _retries_left() > 0:
             raise
-        with session_scope(settings.database_url) as session:
-            doc = session.get(Document, document_id)
-            if doc is not None:
-                doc.status = NEEDS_REVIEW
-                doc.review_reasons = [*(doc.review_reasons or []), "the ERP could not be reached"]
-        return NEEDS_REVIEW
+        reason = "the ERP could not be reached"
+    except Exception as exc:  # raised, RQ would log its message, which could quote the invoice
+        log.error("document %d: unexpected %s", document_id, type(exc).__name__)
+        reason = f"unexpected error while posting to the ERP ({type(exc).__name__})"
+    with session_scope(settings.database_url) as session:
+        doc = session.get(Document, document_id)
+        if doc is not None:
+            doc.status = NEEDS_REVIEW
+            doc.review_reasons = [*(doc.review_reasons or []), reason]
+    return NEEDS_REVIEW

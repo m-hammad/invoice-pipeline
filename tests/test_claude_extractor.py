@@ -136,6 +136,42 @@ def test_fallback_iterations_are_priced_per_model(settings, docs):
     assert result.cost_usd == pytest.approx(0.004 + 0.005 + 0.025)
 
 
+def test_mid_output_fallback_without_streaming_parses(settings, docs):
+    """Without streaming, a decline mid-answer leaves no partial answer behind: the fallback
+    block comes first (docs: Refusals and fallback, "Non-streaming responses")."""
+    record, doc = docs["pdf"]
+    usage = {
+        **USAGE,
+        "iterations": [
+            {
+                "type": "message",
+                "model": "claude-opus-5-5",
+                "input_tokens": 1000,
+                "output_tokens": 300,
+            },
+            {
+                "type": "fallback_message",
+                "model": "claude-opus-4-8",
+                "input_tokens": 1000,
+                "output_tokens": 1000,
+            },
+        ],
+    }
+    switch = {
+        "type": "fallback",
+        "from": {"model": "claude-opus-5-5"},
+        "to": {"model": "claude-opus-4-8"},
+        "trigger": {"type": "refusal", "category": None},
+    }
+    answer = {"type": "text", "text": record.invoice.to_extracted().model_dump_json()}
+    reply = body([switch, answer], usage=usage, model="claude-opus-4-8")
+    result = ClaudeExtractor(settings, client=fake_client([(200, reply)], [])).extract(doc)
+    assert result.ok and result.details["fallback_used"]
+    assert result.extracted.total == record.invoice.to_extracted().total
+    # The declined attempt is billed too: 1000 in and 300 out on Opus 5.5, then Opus 4.8's.
+    assert result.cost_usd == pytest.approx(0.004 + 0.006 + 0.005 + 0.025)
+
+
 def test_overload_is_temporary_and_bad_request_is_not(settings, docs):
     _, doc = docs["pdf"]
     error = {"type": "error", "error": {"type": "overloaded_error", "message": "busy"}}

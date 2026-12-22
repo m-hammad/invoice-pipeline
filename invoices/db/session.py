@@ -15,11 +15,12 @@ from invoices.config import PROJECT_ROOT
 
 @lru_cache
 def make_engine(url: str) -> Engine:
+    # hide_parameters: an error message never lists the values (invoice data) of its statement.
     if url.startswith("sqlite"):
         path = url.removeprefix("sqlite:///")
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        return create_engine(url, connect_args={"check_same_thread": False})
-    return create_engine(url, pool_pre_ping=True)
+        return create_engine(url, connect_args={"check_same_thread": False}, hide_parameters=True)
+    return create_engine(url, pool_pre_ping=True, hide_parameters=True)
 
 
 @lru_cache

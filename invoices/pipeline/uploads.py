@@ -7,6 +7,7 @@ import logging
 from pathlib import Path, PurePath
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from invoices.config import Settings
@@ -64,7 +65,6 @@ def store_upload(
     folder = Path(settings.upload_dir)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{sha256}.{EXTENSIONS[media_type]}"
-    path.write_bytes(data)
     doc = Document(
         sha256=sha256,
         filename=display_name(filename),
@@ -74,6 +74,13 @@ def store_upload(
         status=QUEUED,
     )
     session.add(doc)
-    session.flush()
+    try:
+        session.flush()
+    except IntegrityError:  # the same file, uploaded at the same moment
+        session.rollback()
+        existing = session.scalars(select(Document).where(Document.sha256 == sha256)).one()
+        log.info("upload matches document %d: not processed again", existing.id)
+        return existing, False
+    path.write_bytes(data)  # only now: the worker may be reading a file stored earlier
     log.info("document %d stored (%s, %d bytes)", doc.id, media_type, len(data))
     return doc, True

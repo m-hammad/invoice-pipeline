@@ -30,8 +30,11 @@ flowchart LR
 - **worker** (`invoices/pipeline/jobs.py`): one RQ job per document:
   preprocess → extract → normalize → validate → confidence → route.
 - **erp** (`invoices/erp/app.py`): a stand-in for an ERP's purchase-invoice API. Bearer-token
-  auth; finds or creates the supplier (by NTN, else by name); refuses a second bill with the
-  same supplier and invoice number (409). The pipeline only reaches it over HTTP.
+  auth; finds or creates the supplier (by NTN, else by name; a name already used with another
+  NTN is refused, 409). Bills are keyed on the pipeline's document id: posting the same
+  document again returns its bill, so a retry is safe, even one that overlaps the first post; a
+  second bill with the same supplier and invoice number from another document is refused (409).
+  The pipeline only reaches it over HTTP.
 - **PostgreSQL**: `documents` and `corrections` (pipeline), `erp_*` tables (ERP). One database
   keeps the demo small; the ERP tables are written only by the ERP service.
 
@@ -72,10 +75,12 @@ extraction is shared: `normalize_invoice` turns strings and floats into dates an
   supplier tax ID present and well-formed, not a duplicate. Any failure → review.
 - `confidence.py`: per field, three signals outside the model: text source (text layer /
   OCR), whether the value appears in that text, and whether the checks on that field pass.
-  On dev, each signal pattern gets the share of fields that were right with it (smoothed
-  toward the field group's accuracy). That share is the confidence.
-- `routing.py`: auto-approve only if nothing failed and every field's confidence ≥ the
-  threshold. `invoices calibrate` picks the lowest threshold whose field error rate among
+  On dev, each signal pattern gets the share of fields that were right with it (lightly
+  smoothed toward the field group's accuracy). That share is the confidence. A pattern seen
+  fewer than 5 times on dev has none, so the field goes to review. Tax IDs and invoice numbers
+  count as found only as whole words.
+- `routing.py`: auto-approve only if nothing failed, the document has text to check the
+  values against (text layer or OCR), and every field's confidence ≥ the threshold. `invoices calibrate` picks the lowest threshold whose field error rate among
   auto-approved dev invoices is ≤ 1%; `invoices route-report` measures it on test. The
   calibration records which extractor it was made for; any other extractor gets no
   auto-approval.
@@ -88,7 +93,13 @@ extraction is shared: `normalize_invoice` turns strings and floats into dates an
 - Permanent errors (refusal, cut-off answer, invalid output, unreadable file) fail at once
   with the reason; a reviewer can still type the invoice in.
 - The ERP is a separate job with its own retries, so an ERP outage never repeats a paid
-  extraction.
+  extraction. If the ERP saved a bill but its reply was lost, the retry gets the same bill
+  back, not a duplicate error. An unexpected error while posting sends the invoice to a person.
+- In evaluations, documents that a temporary error stopped (a usage limit, say) or that the
+  run never reached (its cost limit stopped it) are "waiting": they count toward no metric,
+  the report says the run is incomplete, and running the same command again finishes them
+  (with a higher `--max-cost` after a cost stop). `calibrate`, `route-report` and
+  `compare-report` refuse an unfinished run.
 
 - Database writes are committed before the response is sent, so the page a reviewer is
   redirected to shows what was saved, and a failed write shows as an error, not a success.
@@ -98,10 +109,14 @@ extraction is shared: `normalize_invoice` turns strings and floats into dates an
 ## Security and privacy
 
 - Logs: ids, statuses, counts, timings, token usage and cost. Never field values, file
-  names or document text; exception messages are not logged (they can quote content). A
-  logging filter masks anything shaped like a key or token. Tested in `tests/test_pipeline.py`.
-- Secrets come from `.env` (git-ignored); `invoices init-env` generates them without printing.
-  The Claude client is created without a key (environment or `ant auth login`).
+  names or document text; exception messages are not logged (they can quote content): a server
+  error's traceback keeps the error types and lines of code only, and PostgreSQL logs errors in
+  its short format, without the row. A logging filter masks anything shaped like a key or
+  token. Tested in `tests/test_pipeline.py` and `tests/test_logging.py`.
+- Secrets: on first start, Compose's `init-secrets` service makes the database password and
+  the ERP token (random, never printed) as files in a `secrets` volume that only the
+  containers mount. `.env` (git-ignored, optional) only changes settings. The Claude client is
+  created without a key (environment or `ant auth login`).
 - Uploads are stored under their SHA-256 (no user-controlled paths); the type comes from the
   bytes. POSTs from other origins are refused. There is no login: the services bind to
   127.0.0.1 and are meant for a local demo.

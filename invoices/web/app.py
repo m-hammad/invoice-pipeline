@@ -223,8 +223,8 @@ def create_app(
         if not problems:
             try:
                 approve(session, doc, invoice, settings, request.app.state.erp_transport)
-            except ErpConflictError:
-                problems = ["The ERP already has a bill with this supplier and invoice number."]
+            except ErpConflictError as exc:  # the ERP's reason: ids and field names only
+                problems = [f"The ERP refused the bill: {exc}."]
             except ErpError as exc:
                 problems = [f"The ERP did not accept the bill ({type(exc).__name__}). Try again."]
         if problems:

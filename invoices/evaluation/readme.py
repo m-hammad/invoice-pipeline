@@ -31,9 +31,15 @@ def results_section(root: Path) -> str:
         "each row. Do not edit by hand._",
         "",
     ]
-    rows = []
+    rows, unfinished = [], []
     for path, payload in _runs(reports):
         m, run = payload["metrics"], payload["run"]
+        if m.get("pending"):  # still running or stopped early: its numbers aren't final
+            unfinished.append(
+                f"`{path.relative_to(root).as_posix()}` ({m['documents']} processed, "
+                f"{m['pending']} waiting)"
+            )
+            continue
         ex = run["extractor"]
         name = " / ".join(
             str(v)
@@ -79,6 +85,13 @@ def results_section(root: Path) -> str:
         else "No evaluation runs yet.",
         "",
     ]
+    if unfinished:
+        lines += [
+            "Not shown until they finish (some of their documents are still waiting): "
+            + ", ".join(unfinished)
+            + ".",
+            "",
+        ]
     oracle_note = (
         "The oracle and empty rows are the harness's self-check (they must read "
         "100% and 0%); they are not extractors."

@@ -9,6 +9,9 @@ The model's own sense of certainty is not used. Each field gets three signals:
 On `dev`, every (field group, source, in_text, rule) cell gets the share of fields that were
 right in it. That share, smoothed toward the group's overall accuracy when a cell has few
 examples, is the confidence. It is a lookup table anyone can read, not a model.
+
+A cell with fewer than MIN_CELL_EXAMPLES dev examples has no confidence at all (None): dev says
+too little about it, so the field goes to review. Missing evidence never counts as confidence.
 """
 
 from __future__ import annotations
@@ -42,6 +45,7 @@ FIELD_GROUPS: dict[str, str] = {
     "line_items": "lines",
 }
 SMOOTHING = 2.0  # pseudo-examples pulling a cell toward its group's overall accuracy
+MIN_CELL_EXAMPLES = 5  # fewer dev examples than this: no confidence, the field goes to review
 DATE_FORMATS = (
     "%Y-%m-%d",
     "%d/%m/%Y",
@@ -69,13 +73,15 @@ class DocText:
     source: str  # text_layer, ocr or none
 
     def __post_init__(self) -> None:
+        if not self.raw.strip():
+            self.source = "none"  # no text at all: nothing to check the values against
         lowered = self.raw.lower()
         self.words = re.sub(r"\s+", " ", lowered)
         # "1, 24,560 .80" (OCR spacing) -> "1,24,560.80"
         joined = re.sub(r"(?<=\d)\s+(?=[.,]\d)", "", self.words)
         self.numbers = re.sub(r"(?<=\d[.,])\s+(?=\d)", "", joined)
         self.key = text_key(self.raw)
-        self.ids = id_key(self.raw)
+        self.id_lines = id_lines(self.raw)
 
 
 def contains_number(haystack: str, needle: str) -> bool:
@@ -83,6 +89,29 @@ def contains_number(haystack: str, needle: str) -> bool:
     "1,24,560.80", and "4 june 2025" is not found in "14 june 2025"."""
     pattern = rf"(?<!\d)(?<!\d[.,]){re.escape(needle)}(?!\d|[.,]\d)"
     return re.search(pattern, haystack) is not None
+
+
+def id_lines(raw: str) -> list[list[str]]:
+    """Each line's words as ID keys. ':' and '#' split words too ("No:INV-7" -> NO, INV7)."""
+    return [
+        [key for key in (id_key(word) for word in re.split(r"[\s:#]+", line)) if key]
+        for line in raw.splitlines()
+    ]
+
+
+def contains_id(lines: list[list[str]], key: str) -> bool:
+    """`key` is a whole word, or whole neighbouring words on one line (OCR can split an ID:
+    "1234567 - 8"). So "0000123" is not found in "Tel: 021-0000 123"."""
+    for words in lines:
+        for start in range(len(words)):
+            joined = ""
+            for word in words[start:]:
+                joined += word
+                if joined == key:
+                    return True
+                if not key.startswith(joined):
+                    break
+    return False
 
 
 def amount_variants(value: Decimal) -> set[str]:
@@ -134,7 +163,7 @@ def in_text(name: str, value: Any, text: DocText, min_score: int) -> str:
         return "yes" if any(w in text.words for w in CURRENCY_WORDS.get(value, ())) else "no"
     if group == "id":
         key = id_key(value)
-        return "yes" if key and key in text.ids else "no"
+        return "yes" if key and contains_id(text.id_lines, key) else "no"
     score = fuzz.partial_ratio(text_key(value), text.key)
     return "yes" if score >= min_score else "no"
 
@@ -177,6 +206,10 @@ def document_signals(
     return signals
 
 
+def _round(value: float | None) -> float | None:
+    return None if value is None else round(value, 4)
+
+
 # --- Calibration tables --------------------------------------------------------------------------
 
 
@@ -208,15 +241,14 @@ class ConfidenceTables:
         tables.prior = {g: (t.correct + 1) / (t.n + 2) for g, t in totals.items()}
         return tables
 
-    def confidence(self, name: str, key: str) -> float:
+    def confidence(self, name: str, key: str) -> float | None:
+        """The field's confidence; None when dev has too few examples of its cell (an
+        unseen cell has none)."""
         group = FIELD_GROUPS[name]
-        prior = self.prior.get(group, 0.5)
         cell = self.cells.get(group, {}).get(key)
-        if cell is None:
-            return prior
-        return (cell.correct + SMOOTHING * prior) / (cell.n + SMOOTHING)
+        return None if cell is None else self.confidence_for(group, cell)
 
-    def field_confidences(self, signals: DocumentSignals) -> dict[str, float]:
+    def field_confidences(self, signals: DocumentSignals) -> dict[str, float | None]:
         return {name: self.confidence(name, signals.cell(name)) for name in signals.fields}
 
     def to_dict(self) -> dict[str, Any]:
@@ -224,14 +256,16 @@ class ConfidenceTables:
             "prior": self.prior,
             "cells": {
                 g: {
-                    k: {**asdict(c), "confidence": round(self.confidence_for(g, c), 4)}
+                    k: {**asdict(c), "confidence": _round(self.confidence_for(g, c))}
                     for k, c in sorted(cells.items())
                 }
                 for g, cells in sorted(self.cells.items())
             },
         }
 
-    def confidence_for(self, group: str, cell: Cell) -> float:
+    def confidence_for(self, group: str, cell: Cell) -> float | None:
+        if cell.n < MIN_CELL_EXAMPLES:
+            return None
         prior = self.prior.get(group, 0.5)
         return (cell.correct + SMOOTHING * prior) / (cell.n + SMOOTHING)
 

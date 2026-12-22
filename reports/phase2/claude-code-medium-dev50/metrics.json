@@ -22,6 +22,7 @@
   },
   "metrics": {
     "documents": 50,
+    "pending": 0,
     "field_accuracy": 1.0,
     "fields_scored": 573,
     "fields_wrong": 0,
