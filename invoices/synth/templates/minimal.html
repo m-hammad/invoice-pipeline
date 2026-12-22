@@ -1,0 +1,21 @@
+{% import "_parts.html" as parts with context %}
+<p class="title">Invoice</p>
+<table class="meta">
+<tr><td>Number</td><td>{{ number }}</td></tr>
+<tr><td>Date</td><td>{{ date }}</td></tr>
+<tr><td>Due</td><td>{{ due }}</td></tr>
+<tr><td>Customer</td><td>{{ buyer.name }}</td></tr>
+</table>
+{{ parts.items_table(items, [("description", "Description", False), ("amount", "Amount", True), ("qty", "Qty", True), ("price", "Unit Price", True)]) }}
+<table style="width:100%"><tr><td style="width:55%"></td><td style="width:45%">
+<table class="totals" style="width:100%">
+{{ parts.totals_rows({"subtotal": "Subtotal", "total": "Total " ~ currency_label}) }}
+</table></td></tr></table>
+{{ parts.notes_block(notes) }}
+<div class="from">
+<b>From</b><br/>{% if logo %}<img src="logo.png" style="width:34px;height:34px"/><br/>{% endif %}
+{{ supplier.name }}<br/>{{ supplier.address_lines | join(", ") }}<br/>
+{{ supplier.email }} | {{ supplier.phone }}<br/>
+{{ parts.tax_ids(supplier, "   ") }}
+</div>
+{{ parts.footer_block(footer_note, bank) }}

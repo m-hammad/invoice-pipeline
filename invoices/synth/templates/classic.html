@@ -1,0 +1,30 @@
+{% import "_parts.html" as parts with context %}
+<table style="width:100%">
+<tr>
+<td style="width:58%">
+{% if logo %}<img src="logo.png" style="width:52px;height:52px"/><br/>{% endif %}
+<b class="sname">{{ supplier.name }}</b><br/>
+{% for line in supplier.address_lines %}{{ line }}<br/>{% endfor %}
+<span class="small">Tel: {{ supplier.phone }} | {{ supplier.email }}</span><br/>
+{{ parts.tax_ids(supplier) }}
+</td>
+<td style="width:42%" class="right">
+<span class="title">INVOICE</span><br/><br/>
+<table class="meta" style="width:100%">
+<tr><td>Invoice No:</td><td class="right"><b>{{ number }}</b></td></tr>
+<tr><td>Invoice Date:</td><td class="right">{{ date }}</td></tr>
+<tr><td>Due Date:</td><td class="right">{{ due }}</td></tr>
+<tr><td>PO Number:</td><td class="right">{{ po }}</td></tr>
+</table>
+</td>
+</tr>
+</table>
+<div class="billto"><b>Bill To:</b><br/>{{ buyer.name }}<br/>
+{% for line in buyer.address_lines %}{{ line }}<br/>{% endfor %}NTN: {{ buyer.ntn }}</div>
+{{ parts.items_table(items, [("no", "#", False), ("description", "Description", False), ("qty", "Qty", True), ("price", "Unit Price", True), ("amount", "Amount (" ~ currency_label ~ ")", True)]) }}
+<table style="width:100%"><tr><td style="width:52%"></td><td style="width:48%">
+<table class="totals" style="width:100%">
+{{ parts.totals_rows({"subtotal": "Subtotal", "total": "Total"}) }}
+</table></td></tr></table>
+{{ parts.notes_block(notes) }}
+{{ parts.footer_block(footer_note, bank) }}

@@ -1,0 +1,41 @@
+{
+  "doc_id": "inv-0010",
+  "split": "test",
+  "file": "docs/inv-0010.jpg",
+  "media_type": "image/jpeg",
+  "kind": "photo",
+  "layout": "typewriter",
+  "pages": 1,
+  "photo_strength": "heavy",
+  "edge_cases": [],
+  "duplicate_of": null,
+  "invoice": {
+    "supplier_name": "Marvessa Corporation",
+    "supplier_address": "Office 134, 13th Floor, City Tower, Main Road, Karachi",
+    "supplier_ntn": "5923384-3",
+    "supplier_strn": "17-13-4413-939-19",
+    "supplier_tax_id": null,
+    "invoice_number": "INV-2025-00693",
+    "invoice_date": "2025-03-06",
+    "due_date": "2025-03-20",
+    "currency": "PKR",
+    "line_items": [
+      {
+        "description": "Cooking Oil 16L Tin",
+        "quantity": "42",
+        "unit_price": "8085.00",
+        "amount": "339570.00"
+      },
+      {
+        "description": "Copper Cable 2.5mm (100 m roll)",
+        "quantity": "28",
+        "unit_price": "17610.00",
+        "amount": "493080.00"
+      }
+    ],
+    "subtotal": "832650.00",
+    "tax": "133224.00",
+    "discount": "0.00",
+    "total": "965874.00"
+  }
+}

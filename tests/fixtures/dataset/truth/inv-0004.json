@@ -1,0 +1,47 @@
+{
+  "doc_id": "inv-0004",
+  "split": "dev",
+  "file": "docs/inv-0004.pdf",
+  "media_type": "application/pdf",
+  "kind": "clean_pdf",
+  "layout": "typewriter",
+  "pages": 1,
+  "photo_strength": null,
+  "edge_cases": [],
+  "duplicate_of": null,
+  "invoice": {
+    "supplier_name": "Tavrin Enterprises",
+    "supplier_address": "Office 238, 22th Floor, City Tower, Main Road, Faisalabad",
+    "supplier_ntn": "2161032-7",
+    "supplier_strn": "3278374824959",
+    "supplier_tax_id": null,
+    "invoice_number": "TE-INV-0505",
+    "invoice_date": "2025-11-12",
+    "due_date": "2025-11-27",
+    "currency": "PKR",
+    "line_items": [
+      {
+        "description": "Industrial Detergent 20L",
+        "quantity": "52",
+        "unit_price": "8380.00",
+        "amount": "435760.00"
+      },
+      {
+        "description": "Cooking Oil 16L Tin",
+        "quantity": "49",
+        "unit_price": "8770.00",
+        "amount": "429730.00"
+      },
+      {
+        "description": "Laser Toner Cartridge, Black",
+        "quantity": "3",
+        "unit_price": "9440.00",
+        "amount": "28320.00"
+      }
+    ],
+    "subtotal": "893810.00",
+    "tax": "160885.80",
+    "discount": "0.00",
+    "total": "1054695.80"
+  }
+}

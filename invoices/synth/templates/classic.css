@@ -1,0 +1,7 @@
+.sname { font-size: 12pt; }
+.title { font-size: 20pt; font-weight: bold; color: {{ accent }}; }
+.meta td { padding: 1px 0px; }
+.billto { margin-top: 14px; border-top: 1px solid {{ accent }}; padding-top: 6px; }
+.items th { background-color: {{ accent }}; color: #ffffff; }
+.items td { border-bottom: 1px solid #dddddd; }
+.total-row td { border-top: 1px solid #333333; }

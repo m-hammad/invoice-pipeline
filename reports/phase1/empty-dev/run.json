@@ -1,0 +1,10 @@
+{
+  "split": "dev",
+  "limit": null,
+  "dataset_fingerprint": "77c4bb9f69d1",
+  "extractor": {
+    "extractor": "empty"
+  },
+  "n_documents": 180,
+  "started_at": "2026-12-18T07:07:32+00:00"
+}

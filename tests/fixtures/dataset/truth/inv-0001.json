@@ -1,0 +1,119 @@
+{
+  "doc_id": "inv-0001",
+  "split": "dev",
+  "file": "docs/inv-0001.pdf",
+  "media_type": "application/pdf",
+  "kind": "clean_pdf",
+  "layout": "banner",
+  "pages": 1,
+  "photo_strength": null,
+  "edge_cases": [],
+  "duplicate_of": null,
+  "invoice": {
+    "supplier_name": "Sarvoni Supplies Inc.",
+    "supplier_address": "231 Harbour Road, Block 21, Shenzhen, China",
+    "supplier_ntn": null,
+    "supplier_strn": null,
+    "supplier_tax_id": "CN-780096208",
+    "invoice_number": "SS2500393",
+    "invoice_date": "2025-05-01",
+    "due_date": "2025-05-15",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Stapler, Heavy Duty",
+        "quantity": "39",
+        "unit_price": "8.05",
+        "amount": "313.95"
+      },
+      {
+        "description": "Diesel Generator Service",
+        "quantity": "2",
+        "unit_price": "185.64",
+        "amount": "371.28"
+      },
+      {
+        "description": "Stainless Steel Sheet 4x8 ft",
+        "quantity": "2",
+        "unit_price": "129.41",
+        "amount": "258.82"
+      },
+      {
+        "description": "Laser Toner Cartridge, Black",
+        "quantity": "8",
+        "unit_price": "72.24",
+        "amount": "577.92"
+      },
+      {
+        "description": "Paint, Enamel White (3.6 L)",
+        "quantity": "59",
+        "unit_price": "32.10",
+        "amount": "1893.90"
+      },
+      {
+        "description": "Copper Cable 2.5mm (100 m roll)",
+        "quantity": "3",
+        "unit_price": "154.12",
+        "amount": "462.36"
+      },
+      {
+        "description": "Wireless Mouse",
+        "quantity": "31",
+        "unit_price": "8.81",
+        "amount": "273.11"
+      },
+      {
+        "description": "Hydraulic Hose 1/2 inch",
+        "quantity": "24.4",
+        "unit_price": "13.06",
+        "amount": "318.66"
+      },
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "34",
+        "unit_price": "51.95",
+        "amount": "1766.30"
+      },
+      {
+        "description": "Chemical Reagent, Lab Grade (1 kg)",
+        "quantity": "30.4",
+        "unit_price": "31.68",
+        "amount": "963.07"
+      },
+      {
+        "description": "Stretch Film Roll 500mm",
+        "quantity": "17",
+        "unit_price": "20.23",
+        "amount": "343.91"
+      },
+      {
+        "description": "Whiteboard Marker (Box of 10)",
+        "quantity": "49",
+        "unit_price": "7.85",
+        "amount": "384.65"
+      },
+      {
+        "description": "LED Tube Light 18W",
+        "quantity": "16",
+        "unit_price": "5.26",
+        "amount": "84.16"
+      },
+      {
+        "description": "Cooking Oil 16L Tin",
+        "quantity": "36",
+        "unit_price": "44.57",
+        "amount": "1604.52"
+      },
+      {
+        "description": "PVC Pipe 4 inch (20 ft)",
+        "quantity": "16",
+        "unit_price": "26.09",
+        "amount": "417.44"
+      }
+    ],
+    "subtotal": "10034.05",
+    "tax": "0.00",
+    "discount": "500.00",
+    "total": "9534.05"
+  }
+}

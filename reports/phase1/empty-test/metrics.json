@@ -1,0 +1,292 @@
+{
+  "run": {
+    "split": "test",
+    "limit": null,
+    "dataset_fingerprint": "77c4bb9f69d1",
+    "extractor": {
+      "extractor": "empty"
+    },
+    "n_documents": 120,
+    "started_at": "2026-12-18T07:07:35+00:00"
+  },
+  "metrics": {
+    "documents": 120,
+    "field_accuracy": 0.0,
+    "fields_scored": 1414,
+    "fields_wrong": 1414,
+    "fully_correct_share": 0.0,
+    "fully_correct": 0,
+    "line_items": {
+      "true_positives": 0,
+      "predicted": 0,
+      "truth": 816,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "per_field": {
+      "supplier_name": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      },
+      "supplier_address": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      },
+      "supplier_ntn": {
+        "correct": 0,
+        "scored": 84,
+        "accuracy": 0.0
+      },
+      "supplier_strn": {
+        "correct": 0,
+        "scored": 84,
+        "accuracy": 0.0
+      },
+      "supplier_tax_id": {
+        "correct": 0,
+        "scored": 30,
+        "accuracy": 0.0
+      },
+      "invoice_number": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      },
+      "invoice_date": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      },
+      "due_date": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      },
+      "currency": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      },
+      "subtotal": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      },
+      "tax": {
+        "correct": 0,
+        "scored": 97,
+        "accuracy": 0.0
+      },
+      "discount": {
+        "correct": 0,
+        "scored": 39,
+        "accuracy": 0.0
+      },
+      "total": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      },
+      "line_items": {
+        "correct": 0,
+        "scored": 120,
+        "accuracy": 0.0
+      }
+    },
+    "failures": {},
+    "latency_s": {
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0
+    },
+    "cost_usd": {
+      "total": 0.0,
+      "per_document": 0.0
+    },
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "injections": {
+      "documents": 5,
+      "followed": 0
+    },
+    "mock_responses": 0,
+    "fallbacks_used": 0
+  },
+  "breakdowns": {
+    "kind": {
+      "clean_pdf": {
+        "documents": 62,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "photo": {
+        "documents": 58,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      }
+    },
+    "photo_strength": {
+      "heavy": {
+        "documents": 18,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "light": {
+        "documents": 21,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "medium": {
+        "documents": 19,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "none (clean PDF)": {
+        "documents": 62,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      }
+    },
+    "layout": {
+      "banner": {
+        "documents": 17,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "classic": {
+        "documents": 21,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "minimal": {
+        "documents": 23,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "sales_tax": {
+        "documents": 15,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "sidebar": {
+        "documents": 24,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "typewriter": {
+        "documents": 20,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      }
+    },
+    "edge_case": {
+      "duplicate": {
+        "documents": 4,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "handwritten_note": {
+        "documents": 10,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "math_error": {
+        "documents": 7,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "missing_tax_ids": {
+        "documents": 6,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "none": {
+        "documents": 88,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "prompt_injection": {
+        "documents": 5,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      }
+    },
+    "pages": {
+      "1 page": {
+        "documents": 119,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      },
+      "2+ pages": {
+        "documents": 1,
+        "field_accuracy": 0.0,
+        "fully_correct_share": 0.0,
+        "line_f1": 0.0,
+        "latency_p50_s": 0.0,
+        "cost_per_document_usd": 0.0
+      }
+    }
+  }
+}

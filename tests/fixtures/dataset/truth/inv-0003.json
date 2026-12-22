@@ -1,0 +1,71 @@
+{
+  "doc_id": "inv-0003",
+  "split": "dev",
+  "file": "docs/inv-0003.pdf",
+  "media_type": "application/pdf",
+  "kind": "clean_pdf",
+  "layout": "minimal",
+  "pages": 1,
+  "photo_strength": null,
+  "edge_cases": [],
+  "duplicate_of": null,
+  "invoice": {
+    "supplier_name": "Orvanta Technologies Pte. Ltd.",
+    "supplier_address": "Floor 13, Building 188, Tech Park, Sharjah, United Arab Emirates",
+    "supplier_ntn": null,
+    "supplier_strn": null,
+    "supplier_tax_id": "AE132123320",
+    "invoice_number": "SI/26-27/0371",
+    "invoice_date": "2026-08-25",
+    "due_date": "2026-09-09",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Paint, Enamel White (3.6 L)",
+        "quantity": "6",
+        "unit_price": "18.59",
+        "amount": "111.54"
+      },
+      {
+        "description": "Equipment Maintenance - Monthly",
+        "quantity": "4",
+        "unit_price": "398.10",
+        "amount": "1592.40"
+      },
+      {
+        "description": "Wireless Mouse",
+        "quantity": "42",
+        "unit_price": "18.93",
+        "amount": "795.06"
+      },
+      {
+        "description": "Whiteboard Marker (Box of 10)",
+        "quantity": "23",
+        "unit_price": "7.38",
+        "amount": "169.74"
+      },
+      {
+        "description": "Welding Rods E6013 (5 kg)",
+        "quantity": "5",
+        "unit_price": "27.88",
+        "amount": "139.40"
+      },
+      {
+        "description": "A4 Copy Paper 80gsm (Ream)",
+        "quantity": "13",
+        "unit_price": "5.58",
+        "amount": "72.54"
+      },
+      {
+        "description": "Stapler, Heavy Duty",
+        "quantity": "42",
+        "unit_price": "6.62",
+        "amount": "278.04"
+      }
+    ],
+    "subtotal": "3158.72",
+    "tax": "0.00",
+    "discount": "0.00",
+    "total": "3158.72"
+  }
+}

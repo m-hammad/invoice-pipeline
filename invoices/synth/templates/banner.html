@@ -1,0 +1,29 @@
+{% import "_parts.html" as parts with context %}
+<div class="banner">
+<table style="width:100%"><tr>
+<td style="width:75%"><span class="bname">{{ supplier.name }}</span><br/>
+{{ supplier.address_lines | join(", ") }}<br/>{{ supplier.phone }} | {{ supplier.email }}</td>
+<td style="width:25%" class="right">{% if logo %}<img src="logo.png" style="width:48px;height:48px"/>{% endif %}</td>
+</tr></table>
+</div>
+<table style="width:100%;margin-top:10px">
+<tr>
+<td style="width:50%"><b>Invoice to</b><br/>{{ buyer.name }}<br/>{{ buyer.address_lines | join(", ") }}</td>
+<td style="width:50%">
+<table style="width:100%">
+<tr><td class="lbl">Invoice #</td><td>{{ number }}</td></tr>
+<tr><td class="lbl">Date</td><td>{{ date }}</td></tr>
+<tr><td class="lbl">Payment due</td><td>{{ due }}</td></tr>
+<tr><td class="lbl">Terms</td><td>{{ terms }}</td></tr>
+</table>
+</td>
+</tr>
+</table>
+<div class="ids">{{ parts.tax_ids(supplier, " &#183; ") }}</div>
+{{ parts.items_table(items, [("description", "Description", False), ("price", "Unit Price", True), ("qty", "Qty", True), ("amount", "Amount", True)]) }}
+<table style="width:100%"><tr><td style="width:55%">{{ parts.notes_block(notes, "Remarks") }}</td><td style="width:45%">
+<table class="totals" style="width:100%">
+{{ parts.totals_rows({"subtotal": "Sub Total", "total": "Amount Due"}) }}
+</table></td></tr></table>
+<p class="small">All amounts in {{ currency_name }}.</p>
+{{ parts.footer_block(footer_note, bank) }}

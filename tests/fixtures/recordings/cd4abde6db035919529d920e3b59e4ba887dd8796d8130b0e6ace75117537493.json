@@ -1,0 +1,29 @@
+{
+ "doc_sha256": "cd4abde6db035919529d920e3b59e4ba887dd8796d8130b0e6ace75117537493",
+ "extractor": "claude",
+ "model": "claude-opus-5-5",
+ "mock": true,
+ "variant": "exact",
+ "note": "Hand-made test response for CI, not real model output.",
+ "latency_s": 0.0,
+ "response": {
+  "id": "msg_mock_exact",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"supplier_name\": \"Kelmora Chemicals (Pvt) Ltd\", \"supplier_address\": \"Office 172, 7th Floor, City Tower, Main Road, Karachi\", \"supplier_ntn\": \"2477414-0\", \"supplier_strn\": \"1238613661707\", \"supplier_tax_id\": null, \"invoice_number\": \"SI/25-26/0186\", \"invoice_date\": \"2025-08-15\", \"due_date\": \"2025-08-30\", \"currency\": \"PKR\", \"line_items\": [{\"description\": \"Basmati Rice 25kg Bag\", \"quantity\": 34.0, \"unit_price\": 8355.0, \"amount\": 284070.0}, {\"description\": \"Equipment Maintenance - Monthly\", \"quantity\": 4.0, \"unit_price\": 38170.0, \"amount\": 152680.0}, {\"description\": \"Cooking Oil 16L Tin\", \"quantity\": 31.0, \"unit_price\": 7555.0, \"amount\": 234205.0}, {\"description\": \"Freight Charges Karachi-Lahore\", \"quantity\": 1.0, \"unit_price\": 44950.0, \"amount\": 44950.0}, {\"description\": \"LED Tube Light 18W\", \"quantity\": 44.0, \"unit_price\": 780.0, \"amount\": 34320.0}, {\"description\": \"Safety Gloves (Pair)\", \"quantity\": 42.0, \"unit_price\": 355.0, \"amount\": 14910.0}, {\"description\": \"Welding Rods E6013 (5 kg)\", \"quantity\": 39.0, \"unit_price\": 3435.0, \"amount\": 133965.0}, {\"description\": \"A4 Copy Paper 80gsm (Ream)\", \"quantity\": 8.0, \"unit_price\": 1140.0, \"amount\": 9120.0}], \"subtotal\": 908220.0, \"tax\": 145315.2, \"discount\": 0.0, \"total\": 1053535.2}"
+   }
+  ],
+  "stop_reason": "end_turn"
+ }
+}

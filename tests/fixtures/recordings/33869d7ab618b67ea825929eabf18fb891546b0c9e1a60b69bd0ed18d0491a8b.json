@@ -1,0 +1,29 @@
+{
+ "doc_sha256": "33869d7ab618b67ea825929eabf18fb891546b0c9e1a60b69bd0ed18d0491a8b",
+ "extractor": "claude",
+ "model": "claude-opus-5-5",
+ "mock": true,
+ "variant": "missing_line",
+ "note": "Hand-made test response for CI, not real model output.",
+ "latency_s": 0.0,
+ "response": {
+  "id": "msg_mock_missing_line",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"supplier_name\": \"Mirvaan Enterprises\", \"supplier_address\": \"Office 190, 29th Floor, City Tower, Main Road, Islamabad\", \"supplier_ntn\": \"3468878-1\", \"supplier_strn\": \"12-08-1532-897-17\", \"supplier_tax_id\": null, \"invoice_number\": \"B-0678/2025\", \"invoice_date\": \"2025-09-09\", \"due_date\": \"2025-09-16\", \"currency\": \"PKR\", \"line_items\": [{\"description\": \"Whiteboard Marker (Box of 10)\", \"quantity\": 18.0, \"unit_price\": 1040.0, \"amount\": 18720.0}], \"subtotal\": 58882.0, \"tax\": 9341.12, \"discount\": 500.0, \"total\": 67723.12}"
+   }
+  ],
+  "stop_reason": "end_turn"
+ }
+}

@@ -1,0 +1,295 @@
+{
+  "run": {
+    "split": "dev",
+    "limit": 50,
+    "dataset_fingerprint": "77c4bb9f69d1",
+    "machine": {
+      "platform": "Windows-11",
+      "processor": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+      "cpus": 8
+    },
+    "extractor": {
+      "extractor": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "prompt_version": "v1",
+      "prompt_sha256": "cd04d25acb52",
+      "billing": "Claude pro plan through Claude Code (no API charges)",
+      "cli_version": "2.1.312 (Claude Code)"
+    },
+    "n_documents": 50,
+    "started_at": "2026-12-18T14:56:16+00:00"
+  },
+  "metrics": {
+    "documents": 50,
+    "field_accuracy": 1.0,
+    "fields_scored": 573,
+    "fields_wrong": 0,
+    "fully_correct_share": 1.0,
+    "fully_correct": 50,
+    "line_items": {
+      "true_positives": 315,
+      "predicted": 315,
+      "truth": 315,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "per_field": {
+      "supplier_name": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      },
+      "supplier_address": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      },
+      "supplier_ntn": {
+        "correct": 29,
+        "scored": 29,
+        "accuracy": 1.0
+      },
+      "supplier_strn": {
+        "correct": 29,
+        "scored": 29,
+        "accuracy": 1.0
+      },
+      "supplier_tax_id": {
+        "correct": 18,
+        "scored": 18,
+        "accuracy": 1.0
+      },
+      "invoice_number": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      },
+      "invoice_date": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      },
+      "due_date": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      },
+      "currency": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      },
+      "subtotal": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      },
+      "tax": {
+        "correct": 34,
+        "scored": 34,
+        "accuracy": 1.0
+      },
+      "discount": {
+        "correct": 13,
+        "scored": 13,
+        "accuracy": 1.0
+      },
+      "total": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      },
+      "line_items": {
+        "correct": 50,
+        "scored": 50,
+        "accuracy": 1.0
+      }
+    },
+    "failures": {},
+    "latency_s": {
+      "mean": 7.6612800000000005,
+      "p50": 7.103,
+      "p95": 10.614
+    },
+    "cost_usd": {
+      "total": 1.825388,
+      "per_document": 0.03650776
+    },
+    "tokens": {
+      "input": 274917,
+      "output": 36286
+    },
+    "injections": {
+      "documents": 2,
+      "followed": 0
+    },
+    "mock_responses": 0,
+    "fallbacks_used": 0
+  },
+  "breakdowns": {
+    "kind": {
+      "clean_pdf": {
+        "documents": 31,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.089,
+        "cost_per_document_usd": 0.035885161290322584
+      },
+      "photo": {
+        "documents": 19,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.332,
+        "cost_per_document_usd": 0.03752357894736842
+      }
+    },
+    "photo_strength": {
+      "heavy": {
+        "documents": 9,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.332,
+        "cost_per_document_usd": 0.03872266666666666
+      },
+      "light": {
+        "documents": 5,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 8.137,
+        "cost_per_document_usd": 0.0375816
+      },
+      "medium": {
+        "documents": 5,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 6.872,
+        "cost_per_document_usd": 0.0353072
+      },
+      "none (clean PDF)": {
+        "documents": 31,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.089,
+        "cost_per_document_usd": 0.035885161290322584
+      }
+    },
+    "layout": {
+      "banner": {
+        "documents": 7,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.103,
+        "cost_per_document_usd": 0.03736571428571429
+      },
+      "classic": {
+        "documents": 10,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.332,
+        "cost_per_document_usd": 0.0370476
+      },
+      "minimal": {
+        "documents": 9,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 6.871,
+        "cost_per_document_usd": 0.033363555555555556
+      },
+      "sales_tax": {
+        "documents": 12,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.033,
+        "cost_per_document_usd": 0.03760566666666667
+      },
+      "sidebar": {
+        "documents": 7,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 6.923,
+        "cost_per_document_usd": 0.036538857142857144
+      },
+      "typewriter": {
+        "documents": 5,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.773,
+        "cost_per_document_usd": 0.037208000000000005
+      }
+    },
+    "edge_case": {
+      "duplicate": {
+        "documents": 2,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.944,
+        "cost_per_document_usd": 0.040408
+      },
+      "handwritten_note": {
+        "documents": 4,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 9.143,
+        "cost_per_document_usd": 0.039288000000000003
+      },
+      "math_error": {
+        "documents": 2,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 6.787,
+        "cost_per_document_usd": 0.034640000000000004
+      },
+      "missing_tax_ids": {
+        "documents": 3,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 10.022,
+        "cost_per_document_usd": 0.041105333333333334
+      },
+      "none": {
+        "documents": 37,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.063,
+        "cost_per_document_usd": 0.03597772972972973
+      },
+      "prompt_injection": {
+        "documents": 2,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 5.801,
+        "cost_per_document_usd": 0.031824
+      }
+    },
+    "pages": {
+      "1 page": {
+        "documents": 50,
+        "field_accuracy": 1.0,
+        "fully_correct_share": 1.0,
+        "line_f1": 1.0,
+        "latency_p50_s": 7.103,
+        "cost_per_document_usd": 0.03650776
+      }
+    }
+  }
+}

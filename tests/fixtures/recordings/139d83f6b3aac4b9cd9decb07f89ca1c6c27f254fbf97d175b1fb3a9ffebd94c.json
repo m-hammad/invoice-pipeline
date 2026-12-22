@@ -1,0 +1,29 @@
+{
+ "doc_sha256": "139d83f6b3aac4b9cd9decb07f89ca1c6c27f254fbf97d175b1fb3a9ffebd94c",
+ "extractor": "claude",
+ "model": "claude-opus-5-5",
+ "mock": true,
+ "variant": "wrong_total",
+ "note": "Hand-made test response for CI, not real model output.",
+ "latency_s": 0.0,
+ "response": {
+  "id": "msg_mock_wrong_total",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"supplier_name\": \"Ivoreen Chemicals (Pvt) Ltd\", \"supplier_address\": \"Office 73, 14th Floor, City Tower, Main Road, Lahore\", \"supplier_ntn\": \"8445290-5\", \"supplier_strn\": \"32-69-5237-320-46\", \"supplier_tax_id\": null, \"invoice_number\": \"0000759\", \"invoice_date\": \"2026-06-20\", \"due_date\": \"2026-07-20\", \"currency\": \"PKR\", \"line_items\": [{\"description\": \"Courier Charges\", \"quantity\": 52.0, \"unit_price\": 2900.0, \"amount\": 150800.0}, {\"description\": \"Stretch Film Roll 500mm\", \"quantity\": 7.0, \"unit_price\": 2365.0, \"amount\": 16555.0}, {\"description\": \"Ball Bearing 6204-2RS\", \"quantity\": 42.0, \"unit_price\": 860.0, \"amount\": 36120.0}, {\"description\": \"Basmati Rice 25kg Bag\", \"quantity\": 56.0, \"unit_price\": 9460.0, \"amount\": 529760.0}, {\"description\": \"A4 Copy Paper 80gsm (Ream)\", \"quantity\": 9.0, \"unit_price\": 1430.0, \"amount\": 12870.0}, {\"description\": \"Welding Rods E6013 (5 kg)\", \"quantity\": 1.0, \"unit_price\": 3660.0, \"amount\": 3660.0}, {\"description\": \"Packing Tape 2 inch\", \"quantity\": 35.0, \"unit_price\": 245.0, \"amount\": 8575.0}, {\"description\": \"Chemical Reagent, Lab Grade (1 kg)\", \"quantity\": 38.7, \"unit_price\": 11195.0, \"amount\": 433246.5}, {\"description\": \"LED Tube Light 18W\", \"quantity\": 46.0, \"unit_price\": 535.0, \"amount\": 24610.0}, {\"description\": \"Industrial Detergent 20L\", \"quantity\": 31.0, \"unit_price\": 8850.0, \"amount\": 274350.0}, {\"description\": \"Network Switch 24-Port\", \"quantity\": 1.0, \"unit_price\": 45850.0, \"amount\": 45850.0}, {\"description\": \"Stainless Steel Sheet 4x8 ft\", \"quantity\": 3.0, \"unit_price\": 31455.0, \"amount\": 94365.0}, {\"description\": \"Diesel Generator Service\", \"quantity\": 1.0, \"unit_price\": 26395.0, \"amount\": 26395.0}, {\"description\": \"Corrugated Carton 18x12x10\", \"quantity\": 45.0, \"unit_price\": 85.0, \"amount\": 3825.0}, {\"description\": \"Cooking Oil 16L Tin\", \"quantity\": 50.0, \"unit_price\": 7790.0, \"amount\": 389500.0}, {\"description\": \"Freight Charges Karachi-Lahore\", \"quantity\": 12.0, \"unit_price\": 18315.0, \"amount\": 219780.0}, {\"description\": \"Hydraulic Hose 1/2 inch\", \"quantity\": 5.4, \"unit_price\": 815.0, \"amount\": 4401.0}, {\"description\": \"Installation Labour\", \"quantity\": 39.4, \"unit_price\": 3275.0, \"amount\": 129035.0}, {\"description\": \"Refined Sugar 50kg Bag\", \"quantity\": 41.0, \"unit_price\": 8195.0, \"amount\": 335995.0}, {\"description\": \"Cat6 Cable Box (305 m)\", \"quantity\": 2.0, \"unit_price\": 20385.0, \"amount\": 40770.0}, {\"description\": \"Stapler, Heavy Duty\", \"quantity\": 13.0, \"unit_price\": 1205.0, \"amount\": 15665.0}, {\"description\": \"Laser Toner Cartridge, Black\", \"quantity\": 23.0, \"unit_price\": 10320.0, \"amount\": 237360.0}, {\"description\": \"Wireless Mouse\", \"quantity\": 52.0, \"unit_price\": 2780.0, \"amount\": 144560.0}, {\"description\": \"PVC Pipe 4 inch (20 ft)\", \"quantity\": 33.0, \"unit_price\": 4425.0, \"amount\": 146025.0}, {\"description\": \"Lever Arch Box File\", \"quantity\": 24.0, \"unit_price\": 560.0, \"amount\": 13440.0}, {\"description\": \"Copper Cable 2.5mm (100 m roll)\", \"quantity\": 54.0, \"unit_price\": 18095.0, \"amount\": 977130.0}], \"subtotal\": 4314642.5, \"tax\": 690342.8, \"discount\": 0.0, \"total\": 5005085.3}"
+   }
+  ],
+  "stop_reason": "end_turn"
+ }
+}

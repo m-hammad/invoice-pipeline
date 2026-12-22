@@ -1,0 +1,14 @@
+body { font-family: {{ font }}; font-size: 9pt; color: #222222; }
+table { border-collapse: collapse; }
+td { vertical-align: top; }
+.items { width: 100%; margin-top: 12px; }
+.items th { padding: 3px 5px; text-align: left; font-weight: bold; }
+.items td { padding: 3px 5px; }
+.num { text-align: right; }
+.right { text-align: right; }
+.center { text-align: center; }
+.small { font-size: 7.5pt; color: #555555; }
+.notes { margin-top: 14px; font-size: 8pt; }
+.footer { margin-top: 18px; font-size: 6.5pt; color: #9a9a9a; }
+.totals td { padding: 2px 5px; }
+.total-row td { font-weight: bold; font-size: 10pt; }

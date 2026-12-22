@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Document {{ doc.id }}{% endblock %}
+{% block content %}
+<p><a href="/">&larr; All documents</a> &middot; Document {{ doc.id }} ({{ doc.filename }})
+  <span class="status status-{{ doc.status }}">{{ doc.status.replace('_', ' ') }}</span></p>
+{% if doc.status in ('approved', 'auto_approved') %}
+  <div class="done">{% if doc.status == 'approved' %}Approved by a reviewer{% else %}Approved automatically{% endif %}
+  {% if doc.erp_bill_id %}and recorded in the ERP as bill {{ doc.erp_bill_id }}.{% else %}; waiting for the ERP.{% endif %}
+  {% if doc.corrections %}{{ doc.corrections | length }} field(s) corrected.{% endif %}</div>
+{% elif doc.status in ('queued', 'processing') %}
+  <div class="reasons">Still being processed. Reload this page in a moment.</div>
+{% elif doc.status == 'failed' %}
+  <div class="reasons failed">{{ doc.failure_reason }}. You can type the invoice in below.</div>
+{% elif doc.review_reasons %}
+  <div class="reasons"><b>Check before approving:</b><ul>
+  {% for reason in doc.review_reasons %}<li>{{ reason }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if errors %}<div class="reasons failed"><b>Can't approve yet:</b><ul>
+  {% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="review">
+  <div class="pages">
+    {% for n in range(pages) %}<img src="/documents/{{ doc.id }}/pages/{{ n }}" alt="Page {{ n + 1 }}">{% endfor %}
+  </div>
+  <form class="fields" method="post" action="/documents/{{ doc.id }}/approve">
+    {% for name in fields %}
+      {% set c = confidence.get(name) %}
+      <label for="{{ name }}">{{ name.replace('_', ' ') }}
+        {% if c is not none %}<span class="conf{% if threshold is not none and c < threshold %} low{% endif %}">confidence {{ '%.2f' % c }}</span>{% endif %}</label>
+      <input id="{{ name }}" name="{{ name }}" value="{{ form[name] }}"
+             class="{% if c is not none and threshold is not none and c < threshold %}low{% endif %}"
+             {% if readonly %}readonly{% endif %}>
+    {% endfor %}
+    <label>line items
+      {% set c = confidence.get('line_items') %}
+      {% if c is not none %}<span class="conf{% if threshold is not none and c < threshold %} low{% endif %}">confidence {{ '%.2f' % c }}</span>{% endif %}</label>
+    <table class="lines">
+      <tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr>
+      {% for line in form.lines %}{% set i = loop.index0 %}
+      <tr>
+        <td><input name="line-{{ i }}-description" value="{{ line.description }}" {% if readonly %}readonly{% endif %}></td>
+        <td><input name="line-{{ i }}-quantity" value="{{ line.quantity }}" size="6" {% if readonly %}readonly{% endif %}></td>
+        <td><input name="line-{{ i }}-unit_price" value="{{ line.unit_price }}" size="10" {% if readonly %}readonly{% endif %}></td>
+        <td><input name="line-{{ i }}-amount" value="{{ line.amount }}" size="10" {% if readonly %}readonly{% endif %}></td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="muted">Clear a line's description and amount to remove it. Dates as YYYY-MM-DD.</p>
+    {% if not readonly %}<button type="submit">Approve and send to ERP</button>{% endif %}
+  </form>
+</div>
+{% endblock %}

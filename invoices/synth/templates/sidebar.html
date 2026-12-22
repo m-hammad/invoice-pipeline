@@ -1,0 +1,26 @@
+{% import "_parts.html" as parts with context %}
+<table style="width:100%"><tr>
+<td class="side" style="width:34%">
+{% if logo %}<img src="logo.png" style="width:46px;height:46px"/><br/>{% endif %}
+<b>{{ supplier.name }}</b><br/>
+{% for line in supplier.address_lines %}{{ line }}<br/>{% endfor %}<br/>
+{{ supplier.phone }}<br/>{{ supplier.email }}<br/><br/>
+{{ parts.tax_ids(supplier) }}
+</td>
+<td style="width:66%;padding-left:14px">
+<span class="title">Tax Invoice</span><br/>
+<table class="meta" style="width:100%">
+<tr><td>Invoice number</td><td class="right">{{ number }}</td></tr>
+<tr><td>Issued</td><td class="right">{{ date }}</td></tr>
+<tr><td>Due</td><td class="right">{{ due }}</td></tr>
+</table>
+<p><b>Billed to:</b> {{ buyer.name }}<br/>{{ buyer.address_lines | join(", ") }}<br/>Buyer NTN: {{ buyer.ntn }}</p>
+</td>
+</tr></table>
+{{ parts.items_table(items, [("description", "Item", False), ("qty", "Qty", True), ("price", "Rate", True), ("amount", "Amount", True)]) }}
+<table style="width:100%"><tr><td style="width:50%"></td><td style="width:50%">
+<table class="totals" style="width:100%">
+{{ parts.totals_rows({"subtotal": "Subtotal", "total": "Balance Due (" ~ currency_label ~ ")"}) }}
+</table></td></tr></table>
+{{ parts.notes_block(notes) }}
+{{ parts.footer_block(footer_note, bank) }}

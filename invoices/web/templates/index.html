@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="upload">
+  <form hx-post="/documents" hx-encoding="multipart/form-data" hx-target="#upload-result">
+    <input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required>
+    <button type="submit">Upload invoice</button>
+    <span class="muted">PDF, JPEG or PNG, up to {{ max_mb }} MB.</span>
+  </form>
+  <div id="upload-result"></div>
+</section>
+{% include "_documents.html" %}
+{% endblock %}

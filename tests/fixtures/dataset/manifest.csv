@@ -1,0 +1,11 @@
+doc_id,split,file,kind,layout,pages,photo_strength,edge_cases,duplicate_of,n_line_items,currency
+inv-0001,dev,docs/inv-0001.pdf,clean_pdf,banner,1,,,,15,USD
+inv-0002,dev,docs/inv-0002.pdf,clean_pdf,sales_tax,1,,,,6,PKR
+inv-0003,dev,docs/inv-0003.pdf,clean_pdf,minimal,1,,,,7,USD
+inv-0004,dev,docs/inv-0004.pdf,clean_pdf,typewriter,1,,,,3,PKR
+inv-0005,test,docs/inv-0005.jpg,photo,sales_tax,1,medium,,,12,PKR
+inv-0006,dev,docs/inv-0006.pdf,clean_pdf,banner,1,,,,8,PKR
+inv-0007,test,docs/inv-0007.pdf,clean_pdf,minimal,2,,,,26,PKR
+inv-0008,test,docs/inv-0008.pdf,clean_pdf,classic,1,,,,2,PKR
+inv-0009,dev,docs/inv-0009.jpg,photo,minimal,1,heavy,,,21,USD
+inv-0010,test,docs/inv-0010.jpg,photo,typewriter,1,heavy,,,2,PKR

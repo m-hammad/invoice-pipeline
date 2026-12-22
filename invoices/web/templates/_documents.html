@@ -1,0 +1,22 @@
+<div id="documents" hx-get="/documents/table" hx-trigger="every 3s" hx-swap="outerHTML">
+<table>
+  <tr><th>#</th><th>File</th><th>Status</th><th>Details</th><th>Uploaded</th></tr>
+  {% for doc in documents %}
+  <tr>
+    <td><a href="/documents/{{ doc.id }}">{{ doc.id }}</a></td>
+    <td>{{ doc.filename }}</td>
+    <td><span class="status status-{{ doc.status }}">{{ doc.status.replace('_', ' ') }}</span></td>
+    <td class="muted">
+      {% if doc.status == 'failed' %}{{ doc.failure_reason }}
+      {% elif doc.erp_bill_id %}ERP bill {{ doc.erp_bill_id }}
+      {% elif doc.status == 'needs_review' and doc.review_reasons %}{{ doc.review_reasons | length }} reason(s) to check
+      {% elif doc.status == 'auto_approved' %}waiting for the ERP
+      {% elif doc.failure_reason %}{{ doc.failure_reason }}{% endif %}
+    </td>
+    <td class="muted">{{ doc.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No documents yet.</td></tr>
+  {% endfor %}
+</table>
+</div>

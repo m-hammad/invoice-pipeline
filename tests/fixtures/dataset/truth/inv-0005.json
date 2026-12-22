@@ -1,0 +1,101 @@
+{
+  "doc_id": "inv-0005",
+  "split": "test",
+  "file": "docs/inv-0005.jpg",
+  "media_type": "image/jpeg",
+  "kind": "photo",
+  "layout": "sales_tax",
+  "pages": 1,
+  "photo_strength": "medium",
+  "edge_cases": [],
+  "duplicate_of": null,
+  "invoice": {
+    "supplier_name": "Faruvo Office Solutions",
+    "supplier_address": "101-H, Street 22, Block A, Lahore",
+    "supplier_ntn": "4279050-0",
+    "supplier_strn": "32-48-9008-696-18",
+    "supplier_tax_id": null,
+    "invoice_number": "FO2500107",
+    "invoice_date": "2025-05-13",
+    "due_date": "2025-06-27",
+    "currency": "PKR",
+    "line_items": [
+      {
+        "description": "Diesel Generator Service",
+        "quantity": "4",
+        "unit_price": "26050.00",
+        "amount": "104200.00"
+      },
+      {
+        "description": "Network Switch 24-Port",
+        "quantity": "1",
+        "unit_price": "45735.00",
+        "amount": "45735.00"
+      },
+      {
+        "description": "Stainless Steel Sheet 4x8 ft",
+        "quantity": "1",
+        "unit_price": "32150.00",
+        "amount": "32150.00"
+      },
+      {
+        "description": "Stretch Film Roll 500mm",
+        "quantity": "37",
+        "unit_price": "3055.00",
+        "amount": "113035.00"
+      },
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "50",
+        "unit_price": "7265.00",
+        "amount": "363250.00"
+      },
+      {
+        "description": "Freight Charges Karachi-Lahore",
+        "quantity": "1",
+        "unit_price": "24975.00",
+        "amount": "24975.00"
+      },
+      {
+        "description": "Welding Rods E6013 (5 kg)",
+        "quantity": "26",
+        "unit_price": "3780.00",
+        "amount": "98280.00"
+      },
+      {
+        "description": "Cat6 Cable Box (305 m)",
+        "quantity": "36",
+        "unit_price": "17265.00",
+        "amount": "621540.00"
+      },
+      {
+        "description": "Equipment Maintenance - Monthly",
+        "quantity": "1",
+        "unit_price": "63545.00",
+        "amount": "63545.00"
+      },
+      {
+        "description": "Hydraulic Hose 1/2 inch",
+        "quantity": "20.0",
+        "unit_price": "1115.00",
+        "amount": "22300.00"
+      },
+      {
+        "description": "Safety Gloves (Pair)",
+        "quantity": "14",
+        "unit_price": "300.00",
+        "amount": "4200.00"
+      },
+      {
+        "description": "Cooking Oil 16L Tin",
+        "quantity": "56",
+        "unit_price": "8550.00",
+        "amount": "478800.00"
+      }
+    ],
+    "subtotal": "1972010.00",
+    "tax": "354511.80",
+    "discount": "2500.00",
+    "total": "2324021.80"
+  }
+}

@@ -1,0 +1,33 @@
+{% macro items_table(items, columns, cls="") %}
+<table class="items {{ cls }}">
+<tr>{% for key, label, numeric in columns %}<th{% if numeric %} class="num"{% endif %}>{{ label }}</th>{% endfor %}</tr>
+{% for item in items %}
+<tr>{% for key, label, numeric in columns %}<td{% if numeric %} class="num"{% endif %}>{{ item[key] }}</td>{% endfor %}</tr>
+{% endfor %}
+</table>
+{% endmacro %}
+
+{% macro totals_rows(labels) %}
+<tr><td>{{ labels.subtotal }}</td><td class="num">{{ subtotal }}</td></tr>
+{% if discount %}<tr><td>{{ discount_label }}</td><td class="num">{{ discount }}</td></tr>{% endif %}
+{% if tax %}<tr><td>{{ tax_label }}</td><td class="num">{{ tax }}</td></tr>{% endif %}
+<tr class="total-row"><td>{{ labels.total }}</td><td class="num">{{ total }}</td></tr>
+{% endmacro %}
+
+{% macro tax_ids(s, sep="<br/>") %}
+{% if s.ntn %}NTN: {{ s.ntn }}{{ sep|safe }}{% endif %}
+{% if s.strn %}STRN: {{ s.strn }}{{ sep|safe }}{% endif %}
+{% if s.tax_id %}Tax ID: {{ s.tax_id }}{{ sep|safe }}{% endif %}
+{% endmacro %}
+
+{% macro notes_block(notes, title="Notes") %}
+{% if notes %}
+<div class="notes"><b>{{ title }}:</b><br/>
+{% for note in notes %}{{ note }}<br/>{% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro footer_block(footer_note, bank) %}
+<div class="footer">{{ bank }}{% if footer_note %}<br/>{{ footer_note }}{% endif %}</div>
+{% endmacro %}

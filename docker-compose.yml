@@ -1,0 +1,114 @@
+# The whole pipeline: `docker compose up --build` (create .env first: uv run invoices init-env).
+#   web       http://localhost:8002   upload, status list, review screen
+#   erp       http://localhost:8003   the simulated ERP API (/docs)
+#   worker    runs the processing jobs (RQ), retries temporary errors
+#   postgres  localhost:5435          documents, corrections and the ERP's tables
+# Optional: COMPOSE_PROFILES=ollama starts a local Ollama (Phase 5);
+#           `docker compose run --rm tools invoices ...` runs CLI commands with Tesseract.
+name: invoice-pipeline
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/app.Dockerfile
+  image: invoice-pipeline-app:latest
+  env_file: .env
+  environment: &app-env
+    DATABASE_URL: postgresql+psycopg://invoices:${POSTGRES_PASSWORD:?Create .env first by running uv run invoices init-env}@postgres:5432/invoices
+    REDIS_URL: redis://redis:6379/0
+    ERP_URL: http://erp:8000
+    OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+    UPLOAD_DIR: /app/data/uploads
+  volumes:
+    - uploads:/app/data/uploads
+    - ./reports:/app/reports:ro  # calibration.json comes from Phase 3
+    - ./tests/fixtures/recordings:/app/tests/fixtures/recordings:ro  # EXTRACTOR=replay demo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: invoices
+      POSTGRES_USER: invoices
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first by running uv run invoices init-env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoices -d invoices"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4.12-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["invoices", "migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  erp:
+    <<: *app
+    command: ["uvicorn", "invoices.erp.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8003:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    <<: *app
+    command: ["uvicorn", "invoices.web.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8002:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: ["rq", "worker", "--with-scheduler", "--url", "redis://redis:6379/0", "invoices"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      erp:
+        condition: service_started
+
+  ollama:
+    image: ollama/ollama:0.40.24
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+
+  # CLI commands with Tesseract and the project folder mounted (reports and data are written
+  # back to your disk), e.g.  docker compose run --rm tools invoices calibrate --run ...
+  tools:
+    <<: *app
+    profiles: ["tools"]
+    environment:
+      <<: *app-env
+    volumes:
+      - .:/app
+      - uploads:/app/data/uploads
+    command: ["invoices", "--help"]
+
+volumes:
+  pgdata:
+  uploads:
+  ollama:

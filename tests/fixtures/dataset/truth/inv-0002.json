@@ -1,0 +1,65 @@
+{
+  "doc_id": "inv-0002",
+  "split": "dev",
+  "file": "docs/inv-0002.pdf",
+  "media_type": "application/pdf",
+  "kind": "clean_pdf",
+  "layout": "sales_tax",
+  "pages": 1,
+  "photo_strength": null,
+  "edge_cases": [],
+  "duplicate_of": null,
+  "invoice": {
+    "supplier_name": "Faruvo Office Solutions",
+    "supplier_address": "101-H, Street 22, Block A, Lahore",
+    "supplier_ntn": "4279050-0",
+    "supplier_strn": "32-48-9008-696-18",
+    "supplier_tax_id": null,
+    "invoice_number": "FO2500099",
+    "invoice_date": "2025-04-04",
+    "due_date": "2025-04-19",
+    "currency": "PKR",
+    "line_items": [
+      {
+        "description": "Packing Tape 2 inch",
+        "quantity": "9",
+        "unit_price": "245.00",
+        "amount": "2205.00"
+      },
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "12",
+        "unit_price": "6655.00",
+        "amount": "79860.00"
+      },
+      {
+        "description": "Hydraulic Hose 1/2 inch",
+        "quantity": "20.9",
+        "unit_price": "1535.00",
+        "amount": "32081.50"
+      },
+      {
+        "description": "Stapler, Heavy Duty",
+        "quantity": "31",
+        "unit_price": "1335.00",
+        "amount": "41385.00"
+      },
+      {
+        "description": "Wireless Mouse",
+        "quantity": "21",
+        "unit_price": "3075.00",
+        "amount": "64575.00"
+      },
+      {
+        "description": "Whiteboard Marker (Box of 10)",
+        "quantity": "8",
+        "unit_price": "1470.00",
+        "amount": "11760.00"
+      }
+    ],
+    "subtotal": "231866.50",
+    "tax": "39417.31",
+    "discount": "0.00",
+    "total": "271283.81"
+  }
+}

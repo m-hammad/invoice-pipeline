@@ -1,0 +1,7 @@
+body { font-family: serif; }
+.title { font-size: 15pt; font-weight: bold; margin: 4px 0px 8px 0px; }
+.parties th { background-color: #e8e8e8; border: 1px solid #555555; padding: 3px; }
+.parties td { border: 1px solid #555555; padding: 4px; }
+.meta td { padding: 6px 2px; }
+.grid th { border: 1px solid #555555; background-color: #f0f0f0; }
+.grid td { border: 1px solid #555555; }

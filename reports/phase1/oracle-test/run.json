@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "limit": null,
+  "dataset_fingerprint": "77c4bb9f69d1",
+  "extractor": {
+    "extractor": "oracle"
+  },
+  "n_documents": 120,
+  "started_at": "2026-12-18T07:07:28+00:00"
+}

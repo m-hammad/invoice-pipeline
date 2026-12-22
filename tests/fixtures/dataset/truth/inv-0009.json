@@ -1,0 +1,155 @@
+{
+  "doc_id": "inv-0009",
+  "split": "dev",
+  "file": "docs/inv-0009.jpg",
+  "media_type": "image/jpeg",
+  "kind": "photo",
+  "layout": "minimal",
+  "pages": 1,
+  "photo_strength": "heavy",
+  "edge_cases": [],
+  "duplicate_of": null,
+  "invoice": {
+    "supplier_name": "Orvanta Technologies Pte. Ltd.",
+    "supplier_address": "Floor 13, Building 188, Tech Park, Sharjah, United Arab Emirates",
+    "supplier_ntn": null,
+    "supplier_strn": null,
+    "supplier_tax_id": "AE132123320",
+    "invoice_number": "SI/26-27/0380",
+    "invoice_date": "2026-05-25",
+    "due_date": "2026-07-24",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Welding Rods E6013 (5 kg)",
+        "quantity": "53",
+        "unit_price": "19.89",
+        "amount": "1054.17"
+      },
+      {
+        "description": "Cat6 Cable Box (305 m)",
+        "quantity": "2",
+        "unit_price": "124.09",
+        "amount": "248.18"
+      },
+      {
+        "description": "Wireless Mouse",
+        "quantity": "14",
+        "unit_price": "8.58",
+        "amount": "120.12"
+      },
+      {
+        "description": "Installation Labour",
+        "quantity": "29.4",
+        "unit_price": "21.67",
+        "amount": "637.10"
+      },
+      {
+        "description": "Courier Charges",
+        "quantity": "46",
+        "unit_price": "18.79",
+        "amount": "864.34"
+      },
+      {
+        "description": "Safety Gloves (Pair)",
+        "quantity": "9",
+        "unit_price": "3.18",
+        "amount": "28.62"
+      },
+      {
+        "description": "Chemical Reagent, Lab Grade (1 kg)",
+        "quantity": "31.1",
+        "unit_price": "48.84",
+        "amount": "1518.92"
+      },
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "57",
+        "unit_price": "58.32",
+        "amount": "3324.24"
+      },
+      {
+        "description": "Paint, Enamel White (3.6 L)",
+        "quantity": "4",
+        "unit_price": "22.35",
+        "amount": "89.40"
+      },
+      {
+        "description": "Hydraulic Hose 1/2 inch",
+        "quantity": "16.4",
+        "unit_price": "6.05",
+        "amount": "99.22"
+      },
+      {
+        "description": "Stretch Film Roll 500mm",
+        "quantity": "44",
+        "unit_price": "18.83",
+        "amount": "828.52"
+      },
+      {
+        "description": "Corrugated Carton 18x12x10",
+        "quantity": "24",
+        "unit_price": "1.51",
+        "amount": "36.24"
+      },
+      {
+        "description": "Whiteboard Marker (Box of 10)",
+        "quantity": "25",
+        "unit_price": "5.60",
+        "amount": "140.00"
+      },
+      {
+        "description": "LED Tube Light 18W",
+        "quantity": "41",
+        "unit_price": "3.06",
+        "amount": "125.46"
+      },
+      {
+        "description": "Copper Cable 2.5mm (100 m roll)",
+        "quantity": "32",
+        "unit_price": "88.58",
+        "amount": "2834.56"
+      },
+      {
+        "description": "Equipment Maintenance - Monthly",
+        "quantity": "2",
+        "unit_price": "261.30",
+        "amount": "522.60"
+      },
+      {
+        "description": "Cooking Oil 16L Tin",
+        "quantity": "27",
+        "unit_price": "49.34",
+        "amount": "1332.18"
+      },
+      {
+        "description": "Ball Bearing 6204-2RS",
+        "quantity": "21",
+        "unit_price": "6.78",
+        "amount": "142.38"
+      },
+      {
+        "description": "Freight Charges Karachi-Lahore",
+        "quantity": "1",
+        "unit_price": "126.44",
+        "amount": "126.44"
+      },
+      {
+        "description": "Stapler, Heavy Duty",
+        "quantity": "18",
+        "unit_price": "7.06",
+        "amount": "127.08"
+      },
+      {
+        "description": "Laser Toner Cartridge, Black",
+        "quantity": "20",
+        "unit_price": "62.27",
+        "amount": "1245.40"
+      }
+    ],
+    "subtotal": "15445.17",
+    "tax": "0.00",
+    "discount": "0.00",
+    "total": "15445.17"
+  }
+}

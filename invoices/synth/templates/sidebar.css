@@ -1,0 +1,5 @@
+.side { background-color: #f2f2f2; padding: 10px; border-left: 4px solid {{ accent }}; }
+.title { font-size: 16pt; color: {{ accent }}; }
+.meta td { padding: 2px 0px; border-bottom: 1px solid #e5e5e5; }
+.items th { background-color: #f2f2f2; border-bottom: 1px solid {{ accent }}; }
+.items td { border-bottom: 1px solid #eeeeee; }

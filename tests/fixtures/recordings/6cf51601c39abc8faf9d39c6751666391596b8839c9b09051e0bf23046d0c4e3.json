@@ -1,0 +1,28 @@
+{
+ "doc_sha256": "6cf51601c39abc8faf9d39c6751666391596b8839c9b09051e0bf23046d0c4e3",
+ "extractor": "claude",
+ "model": "claude-opus-5-5",
+ "mock": true,
+ "variant": "refusal",
+ "note": "Hand-made test response for CI, not real model output.",
+ "latency_s": 0.0,
+ "response": {
+  "id": "msg_mock_refusal",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0
+  },
+  "content": [],
+  "stop_reason": "refusal",
+  "stop_details": {
+   "type": "refusal",
+   "category": null
+  }
+ }
+}

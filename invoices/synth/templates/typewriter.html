@@ -1,0 +1,18 @@
+{% import "_parts.html" as parts with context %}
+<table style="width:100%"><tr>
+<td style="width:45%"><b>INVOICE</b><br/>NO.   {{ number }}<br/>DATE  {{ date }}<br/>DUE   {{ due }}<br/>P.O.  {{ po }}</td>
+<td style="width:55%" class="right"><b>{{ supplier.name | upper }}</b><br/>
+{% for line in supplier.address_lines %}{{ line }}<br/>{% endfor %}
+{{ supplier.phone }}<br/>{{ parts.tax_ids(supplier) }}</td>
+</tr></table>
+<p>--------------------------------------------------------------------------</p>
+<p>SOLD TO: {{ buyer.name }}, {{ buyer.address_lines | join(", ") }}</p>
+<p>--------------------------------------------------------------------------</p>
+{{ parts.items_table(items, [("qty", "QTY", True), ("description", "DESCRIPTION", False), ("price", "PRICE", True), ("amount", "TOTAL", True)]) }}
+<p>--------------------------------------------------------------------------</p>
+<table style="width:100%"><tr><td style="width:50%"></td><td style="width:50%">
+<table class="totals" style="width:100%">
+{{ parts.totals_rows({"subtotal": "SUB-TOTAL", "total": "TOTAL DUE"}) }}
+</table></td></tr></table>
+{{ parts.notes_block(notes, "NOTE") }}
+{{ parts.footer_block(footer_note, bank) }}

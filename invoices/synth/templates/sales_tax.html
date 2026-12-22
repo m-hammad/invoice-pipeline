@@ -1,0 +1,23 @@
+{% import "_parts.html" as parts with context %}
+{% if logo %}<div class="center"><img src="logo.png" style="width:44px;height:44px"/></div>{% endif %}
+<p class="title center">SALES TAX INVOICE</p>
+<table class="parties" style="width:100%">
+<tr><th style="width:50%">Supplier</th><th style="width:50%">Buyer</th></tr>
+<tr>
+<td><b>{{ supplier.name }}</b><br/>{% for line in supplier.address_lines %}{{ line }}<br/>{% endfor %}
+{{ parts.tax_ids(supplier) }}</td>
+<td><b>{{ buyer.name }}</b><br/>{% for line in buyer.address_lines %}{{ line }}<br/>{% endfor %}
+NTN: {{ buyer.ntn }}</td>
+</tr>
+</table>
+<table class="meta" style="width:100%">
+<tr><td>Invoice No. <b>{{ number }}</b></td><td>Date of Issue: {{ date }}</td><td>Due Date: {{ due }}</td></tr>
+</table>
+{{ parts.items_table(items, [("no", "S.No", False), ("description", "Description of Goods", False), ("qty", "Qty", True), ("price", "Rate", True), ("amount", "Value Excl. Tax", True)], "grid") }}
+<table style="width:100%"><tr><td style="width:45%"></td><td style="width:55%">
+<table class="totals grid" style="width:100%">
+{{ parts.totals_rows({"subtotal": "Value Excluding Sales Tax", "total": "Total Amount Payable"}) }}
+</table></td></tr></table>
+{{ parts.notes_block(notes) }}
+<p class="small">Tel: {{ supplier.phone }} &#8212; {{ supplier.email }}</p>
+{{ parts.footer_block(footer_note, bank) }}
