@@ -9,7 +9,7 @@ with a local open model on accuracy, cost, speed and privacy.
 > user is involved. See [What is synthetic](#what-is-synthetic-or-simulated).
 
 **Video** (2:14, also as a [file](docs/demo.mp4)): from a phone photo to a bill in the ERP, and the
-code behind it. Recorded from the running app; Claude's answers are real, but played back.
+code behind it. Recorded from the running app; the model's answers are real, but played back.
 
 https://github.com/user-attachments/assets/66d33424-f434-422b-bc46-73962945f532
 
@@ -115,7 +115,7 @@ Until they run, Phases 2, 3 and 5 are not finished.
 
 ## Demo
 
-![Demo: a phone photo of an invoice is uploaded, the reviewer fills in two tax numbers that Claude left empty, and the approved invoice becomes a bill in the ERP](docs/demo.gif)
+![Demo: a phone photo of an invoice is uploaded, the reviewer fills in two tax numbers that the model left empty, and the approved invoice becomes a bill in the ERP](docs/demo.gif)
 
 _Recorded from the running app; the captions, the highlights and the mouse pointer were added
 afterwards. The invoice is synthetic, and the phone-photo effects and the ERP are simulated. No
