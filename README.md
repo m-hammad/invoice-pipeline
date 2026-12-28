@@ -8,8 +8,10 @@ with a local open model on accuracy, cost, speed and privacy.
 > **Portfolio project. Everything is synthetic or simulated.** No real company, client or
 > user is involved. See [What is synthetic](#what-is-synthetic-or-simulated).
 
-**[Watch the video](docs/demo.mp4)** (2:14): from a phone photo to a bill in the ERP, and the code
-behind it. Recorded from the running app; Claude's answers are real, but played back.
+**Video** (2:14, also as a [file](docs/demo.mp4)): from a phone photo to a bill in the ERP, and the
+code behind it. Recorded from the running app; Claude's answers are real, but played back.
+
+https://github.com/user-attachments/assets/66d33424-f434-422b-bc46-73962945f532
 
 ## What it does
 
