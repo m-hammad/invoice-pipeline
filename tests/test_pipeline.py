@@ -6,6 +6,7 @@ from __future__ import annotations
 import logging
 from contextlib import contextmanager
 from decimal import Decimal
+from html.parser import HTMLParser
 
 import httpx
 import pytest
@@ -31,8 +32,9 @@ from invoices.normalize import normalize_invoice
 from invoices.pipeline import jobs, uploads
 from invoices.pipeline.feedback import export_feedback
 from invoices.pipeline.jobs import run_pipeline, send_to_erp
+from invoices.pipeline.review import diff, form_to_invoice
 from invoices.routing import Calibration
-from invoices.schema import ROUTED_FIELDS
+from invoices.schema import ROUTED_FIELDS, Invoice
 from invoices.synth.generate import load_records
 from invoices.web.app import create_app
 
@@ -109,6 +111,20 @@ def truth_form(record) -> dict[str, str]:
             value = getattr(item, part)
             form[f"line-{i}-{part}"] = "" if value is None else str(value)
     return form
+
+
+class PageForm(HTMLParser):
+    """The inputs of a page with their values, as a browser sends them."""
+
+    def __init__(self, page: str) -> None:
+        super().__init__()
+        self.values: dict[str, str] = {}
+        self.feed(page)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        given = dict(attrs)
+        if tag == "input" and given.get("name"):
+            self.values[given["name"]] = given.get("value") or ""
 
 
 def commit_and_response_order(monkeypatch, module, app):
@@ -249,6 +265,26 @@ def test_review_corrections_are_stored(env, tmp_path):
     exported = load_records(tmp_path / "feedback")
     assert exported[0].invoice.total == record.invoice.total
     assert exported[0].edge_cases == ["corrected"]
+
+
+def test_a_review_page_can_be_approved_as_it_is(env):
+    """A reviewer who finds nothing wrong changes nothing, so every value the page shows must be
+    read back as it was."""
+    env["calibration"] = None  # every invoice goes to a person
+    for record in env["records"]:
+        doc_id = upload(env, record).json()["id"]
+        process(env, doc_id, ExtractionResult(extracted=record.invoice.to_extracted()))
+        shown = PageForm(env["web"].get(f"/documents/{doc_id}").text).values
+        with session_scope(env["settings"].database_url) as session:
+            stored = Invoice.model_validate(session.get(Document, doc_id).invoice)
+        read_back, problems = form_to_invoice(shown)
+        assert (problems, diff(stored, read_back)) == ([], []), record.doc_id
+
+    approved = env["web"].post(f"/documents/{doc_id}/approve", data=shown, follow_redirects=False)
+    assert approved.status_code == 303
+    with session_scope(env["settings"].database_url) as session:
+        doc = session.get(Document, doc_id)
+        assert doc.status == "approved" and doc.corrections == []
 
 
 def test_failures_and_retries(env):

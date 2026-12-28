@@ -102,7 +102,11 @@ def parse_amount(value: object, step: Decimal = CENT) -> Decimal | None:
 
 def parse_quantity(value: object) -> Decimal | None:
     quantity = parse_amount(value, step=QTY_STEP)
-    return quantity.normalize() if quantity is not None else None
+    if quantity is None:
+        return None
+    # 12.500 -> 12.5 and 50.000 -> 50. normalize() alone turns 50 into 5E+1, which the review
+    # form would show, and then refuse to read back.
+    return Decimal(format(quantity.normalize(), "f"))
 
 
 def parse_date(value: object) -> date | None:

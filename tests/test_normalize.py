@@ -9,6 +9,7 @@ from invoices.normalize import (
     parse_amount,
     parse_currency,
     parse_date,
+    parse_quantity,
     text_key,
 )
 
@@ -27,6 +28,23 @@ from invoices.normalize import (
 )
 def test_parse_amount(raw, expected):
     assert parse_amount(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "shown"),
+    [
+        ("50", "50"),
+        (100.0, "100"),
+        ("1,000", "1000"),
+        ("12.50", "12.5"),
+        (0.125, "0.125"),
+        (0, "0"),
+    ],
+)
+def test_a_quantity_is_shown_in_plain_digits_and_read_back(raw, shown):
+    quantity = parse_quantity(raw)
+    assert str(quantity) == shown  # not 5E+1
+    assert parse_quantity(shown) == quantity
 
 
 @pytest.mark.parametrize(
