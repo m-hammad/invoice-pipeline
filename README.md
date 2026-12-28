@@ -8,6 +8,9 @@ with a local open model on accuracy, cost, speed and privacy.
 > **Portfolio project. Everything is synthetic or simulated.** No real company, client or
 > user is involved. See [What is synthetic](#what-is-synthetic-or-simulated).
 
+**[Watch the video](docs/demo.mp4)** (2:14): from a phone photo to a bill in the ERP, and the code
+behind it. Recorded from the running app; Claude's answers are real, but played back.
+
 ## What it does
 
 - **Synthetic invoices** in 6 layouts, PKR and USD, NTN/STRN and foreign tax IDs, 1–26 line
@@ -110,8 +113,13 @@ Until they run, Phases 2, 3 and 5 are not finished.
 
 ## Demo
 
-_A screen recording (`docs/demo.gif`) will be added after the paid runs: upload → status list
-→ review → approve → ERP bill._
+![Demo: a phone photo of an invoice is uploaded, the reviewer fills in two tax numbers that Claude left empty, and the approved invoice becomes a bill in the ERP](docs/demo.gif)
+
+_Recorded from the running app; the captions, the highlights and the mouse pointer were added
+afterwards. The invoice is synthetic, and the phone-photo effects and the ERP are simulated. No
+model is called live: the `replay` extractor plays back the answer Claude Opus 5.5 gave for this
+photo (`inv-0143` in `reports/phase2/claude-code-low-dev/predictions.jsonl`, run through Claude
+Code). The processing wait is slightly sped up, as the label in the picture says._
 
 ## Quick start (Windows PowerShell)
 
