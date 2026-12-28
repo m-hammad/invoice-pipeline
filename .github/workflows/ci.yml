@@ -21,7 +21,7 @@ jobs:
         run: uv run ruff check .
       - name: Format
         run: uv run ruff format --check .
-      - name: Tests (no paid API calls: recorded or fake responses only)
+      - name: Tests (no paid API calls, only recorded or fake responses)
         run: uv run pytest
       - name: Evaluate on the fixture with recorded responses
         env:
